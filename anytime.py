@@ -21,6 +21,7 @@ def args():
     p.add_argument("out", type=Path)
     p.add_argument("--hard", type=float, default=HARD_DEADLINE)
     p.add_argument("--soft", type=float, default=SOFT_DEADLINE)
+    p.add_argument("--backend", choices=["rust", "python"], default="rust")
     p.add_argument("--workers", type=int, default=3)
     p.add_argument("--seed", type=int, default=2026)
     p.add_argument("--start", type=float, help=argparse.SUPPRESS)
@@ -138,7 +139,15 @@ class Controller:
         self.length = d["L"]
         self.area = sum(area(p) * p["quantity"] for p in d["pieces"])
         self.upper = math.floor((d["L"] * d["W"] + 1e-6) / self.area)
-        self.archive = Archive(d, self.upper)
+        self.native = getattr(a, "backend", "python") == "rust"
+        self.core_jobs = set()
+        self.core_k = []
+        if self.native:
+            from native_geometry import NativeArchive
+
+            self.archive = NativeArchive(d, self.upper)
+        else:
+            self.archive = Archive(d, self.upper)
         self.features = hints(d)
         self.polys = sum(p["quantity"] for p in d["pieces"])
         self.vertices = sum(
@@ -154,6 +163,39 @@ class Controller:
         self.complexity = (self.vertices / 1000 + self.polys / 28) * (1 + concavity) / 2
         self.order = block_order(self.polys, self.vertices, self.upper)
         self.todo = list(self.order)
+        if self.native:
+            # Defer only small, compact pieces. Keep long thin components in GLS.
+            threshold = min(2800.0, max(area(p) for p in d["pieces"]) * 0.05)
+            self.omitted = [
+                i
+                for i, p in enumerate(d["pieces"])
+                if area(p) < threshold and self.features["items"][i]["longest"] < 115
+            ]
+            if self.omitted and len(self.omitted) < len(d["pieces"]):
+                self.core_d = dict(
+                    d,
+                    pieces=[
+                        p for i, p in enumerate(d["pieces"]) if i not in self.omitted
+                    ],
+                )
+                self.core_features = dict(
+                    self.features,
+                    items=[
+                        h
+                        for i, h in enumerate(self.features["items"])
+                        if i not in self.omitted
+                    ],
+                )
+                self.core_k = [k for k in (2, 3) if k in self.order]
+                # Large blocks are expensive on high-vertex inputs. Reserve a
+                # full-set restart before spending a worker on deferred pieces.
+                if 4 not in self.order:
+                    self.core_k = [k for k in self.core_k if k == 2]
+                    if self.order.count(1) == 1:
+                        self.todo.append(1)
+                        if 3 in self.order:
+                            self.todo.append(3)
+
         self.attempts = {}
         self.running = []
         self.jobs = []
@@ -228,7 +270,14 @@ class Controller:
         ):
             return
         before = now()
-        obj = emit(plan) if candidate is None else candidate
+        if self.native and candidate is None:
+            from native_geometry import document, flatten
+
+            obj = document(flatten(plan))
+            if any(getattr(t, "completed_core", False) for t, x in plan):
+                reason = "tail-core-" + reason
+        else:
+            obj = emit(plan) if candidate is None else candidate
         try:
             score = validate(self.d, obj)
             if score["n"] != n:
@@ -269,8 +318,31 @@ class Controller:
                 paused.proc.send_signal(signal.SIGCONT)
 
     def receive(self, j, sol):
-        tile = read_tile(self.d, j.k, sol)
-        entry, admitted = self.archive.offer(tile, sol, j.id)
+        core = j.id in self.core_jobs
+        tile = read_tile(self.core_d if core else self.d, j.k, sol)
+        raw = sol
+        if core:
+            filled = self.archive.complete_core(
+                tile,
+                j.k,
+                self.omitted,
+                self.features,
+                j.seed + j.seq,
+                now() + min(0.15, self.left()),
+            )
+            if filled is None:
+                self.event("tail-miss", "deferred", j)
+                return
+            from native_geometry import document
+
+            if validate(self.d, document(filled.rows))["n"] != j.k:
+                raise ValueError("incomplete core")
+            tile = filled
+            raw = None  # partial Sparrow solutions cannot warm-start full instances
+        entry, admitted = self.archive.offer(tile, raw, j.id)
+        if core:
+            entry.tile.completed_core = True
+            entry.reverse.completed_core = True
         t = now()
         new = entry.eff * j.k
         if not j.width or new < j.pitch - 0.01 or tile.width < j.width - 0.01:
@@ -311,8 +383,12 @@ class Controller:
         )
 
     def launch(self):
-        if self.todo:
+        core = False
+        if self.todo and (len(self.jobs) < 3 or not self.core_k or 4 not in self.order):
             k = self.todo.pop(0)
+        elif self.core_k:
+            k = self.core_k.pop(0)
+            core = True
         else:
             choices = [
                 k
@@ -326,16 +402,27 @@ class Controller:
             if self.left() < 0.6 + self.cost_for(k) * 90 or self.priority(k) < 0.0002:
                 return False
         trial = self.attempts.get(k, 0)
-        self.attempts[k] = trial + 1
+        if not core:
+            self.attempts[k] = trial + 1
+        else:
+            trial = 0
         seed = self.a.seed + k + trial * 10007
         i = len(self.jobs) + 1
         path = self.out / f"job-{i}"
         path.mkdir()
-        save(path / "input.json", instance(self.d, k))
+        if core:
+            self.core_jobs.add(i)
+        save(path / "input.json", instance(self.core_d if core else self.d, k))
         init = "original" if trial == 1 else "boundary"
         if trial != 1:
-            save(path / "hints.json", self.features)
-        if trial >= 2 and self.archive.entries.get(k):
+            save(path / "hints.json", self.core_features if core else self.features)
+            if core:
+                init = "core"
+        if (
+            trial >= 2
+            and self.archive.entries.get(k)
+            and self.archive.entries[k][0].solution
+        ):
             save(path / "warm.json", self.archive.entries[k][0].solution)
             init = "warm"
         if self.left() < 0.1:
@@ -459,10 +546,19 @@ class Controller:
             if self.tails % 3 == 0 and len(plan) > 1:
                 plan = plan[:-1]
             n = sum(b.k for b, _ in plan)
-            target = min(self.upper, self.best["n"] + 1 + (self.tails % 2))
+            target = min(
+                self.upper, self.best["n"] + 1 + (0 if self.native else self.tails % 2)
+            )
             seed = self.a.seed + 997 * self.tails
             self.event("tail", "holes", seed=seed, target=target, prefix=n)
             limit = now() + min(0.34, self.left())
+            if self.native:
+                result = self.archive.repair(
+                    plan, self.best["n"], self.features, seed, limit
+                )
+                if result is not None:
+                    self.consider(result.k, result.width, "tail", [(result, 0.0)])
+                return
             while n < target and now() < limit:
                 cand = loose_tail(self.d, plan, self.features, seed + n, limit)
                 if not cand:
@@ -561,6 +657,9 @@ class Controller:
                     reason=reason,
                     rejected=self.errors,
                     tail_attempts=self.tails,
+                    backend="rust" if self.native else "python",
+                    native_stats=dict(self.archive.counters) if self.native else {},
+                    controller_cpu_s=time.process_time(),
                     length=self.length,
                     blocks={
                         j.id: dict(

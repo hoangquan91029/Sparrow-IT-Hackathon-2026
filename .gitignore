@@ -13,3 +13,8 @@ __pycache__/
 *.key
 # Large pre-Anytime bundle distributed with the private GitHub release
 /Sparrow-IT-Hackathon-2026-Full.zip
+
+/scheduler/target/
+# Downloadable bundles are attached to the GitHub release.
+/Sparrow-Rust-Scheduler.zip
+/Sparrow-Rust-Tail.zip

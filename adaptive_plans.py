@@ -30,9 +30,12 @@ class Archive:
         self.step = lru_cache(maxsize=450)(pitch)
         self.checked = 0
 
+    def reverse(self, tile):
+        return tile.flip(self.d["W"])
+
     def offer(self, tile, sol, wid):
         """Keep champions by asymptotic pitch and finite initial width separately."""
-        rev = tile.flip(self.d["W"])
+        rev = self.reverse(tile)
         pp = self.step(tile, tile)
         alt = (self.step(tile, rev) + self.step(rev, tile)) / 2
         eff = min(pp, alt) / tile.k

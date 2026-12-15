@@ -30,4 +30,7 @@ test -f sparrow/src/bin/anytime.rs
 test -f sparrow/src/bin/block.rs
 test "$(find data/train -name 'set_*.json' | wc -l)" -eq 1000
 cargo build --locked --manifest-path sparrow/Cargo.toml --release -p sparrow --bin block --bin anytime
-python3 -m unittest -v test_project test_anytime
+python3 build_native.py
+cargo build --locked --manifest-path scheduler/Cargo.toml --release
+cargo test --locked --manifest-path scheduler/Cargo.toml --release
+python3 -m unittest -v test_project test_anytime test_native test_scheduler

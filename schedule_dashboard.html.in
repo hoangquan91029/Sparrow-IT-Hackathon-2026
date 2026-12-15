@@ -1,0 +1,101 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sparrow · So sánh E và F</title>
+<style>
+*{box-sizing:border-box}body{background:#f3f6f9;color:#132c41;margin:0;font:15px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}main{max-width:1190px;margin:auto;padding:32px 28px 55px}
+h1,h2,p{margin:0}h1{font-size:clamp(25px,4vw,35px);letter-spacing:-1px}h2{font-size:19px}small,.dim{color:#50677a}.over{font-weight:750;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#466780}.box{padding:20px 24px;background:white;border:1px solid #dae4ed;border-radius:14px;margin-top:18px}
+.row,header,.tools{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.grid .box{padding:16px 18px}.big{font-size:25px;font-weight:720;letter-spacing:-.5px}.d{color:#bd3243}.e{color:#007a56}button,select,a{font:inherit;font-weight:600;color:#24445c;background:white;border:1px solid #c7d4e0;padding:6px 12px;border-radius:8px;text-decoration:none;cursor:pointer}button:hover,a:hover{background:#edf4fa}.tools{justify-content:flex-start;gap:7px}button.active,#play{background:#163750;color:white;border-color:#163750}#chart{width:100%;display:block;height:250px;margin:8px 0}#chart text{font:13px system-ui,sans-serif;fill:#4e6579}.legend{font-weight:650}.labels{padding:10px 0 5px}.layout{background:#fbfcfe;border:1px solid #c7d4e0;width:100%;display:block}.slider{display:flex;gap:12px;align-items:center;margin:18px 0 6px}input{width:100%;min-width:0;accent-color:#176e9a}output{min-width:70px;font-weight:700;text-align:right}#play{min-width:76px}.scroll{overflow:auto}table{border-collapse:collapse;width:100%;white-space:nowrap;text-align:right}th,td{padding:10px;border-bottom:1px solid #e3eaf1}th{font-size:13px;color:#526c7b}td:first-child,th:first-child{text-align:left}tr.selected,tr:hover{background:#f1f6fa}td button{padding:1px 6px;border:none;background:transparent}.note{font-size:14px;color:#486174;margin-top:12px}section{scroll-margin-top:12px}
+@media(max-width:780px){main{padding:16px 10px}.grid{grid-template-columns:repeat(2,1fr);gap:8px;margin-top:14px}.grid .box{margin:0;padding:12px 9px}.big{font-size:19px}.box{padding:13px}.row{gap:5px}body{font-size:13px}#chart{height:225px}.tools{gap:5px}button,select,a{padding:6px 8px}.labels{padding-top:16px}#chart text{font-size:11px}.legend{display:flex;gap:10px}}
+
+.timelineHead,.key{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:12px}.key{font-size:13px;margin:0}.key span:first-child{color:#2f6997}.key span:nth-child(2){color:#9a5a10}
+#jobs{display:grid;grid-template-columns:1fr 1fr;gap:25px;margin-top:8px;--pos:100%}
+.job{display:grid;grid-template-columns:130px 1fr;align-items:center;gap:5px;font-size:13px;margin-top:6px}.jobTrack{display:block;position:relative;background:#f0f4f7;height:16px;border-radius:3px;padding:0;border:0;cursor:crosshair}.jobTrack i{position:absolute;height:100%;top:0;border-radius:3px}.jobTrack:after,.jobTrack:before{content:"";position:absolute;left:var(--pos);top:-2px;bottom:-2px;border-left:2px solid #102942;z-index:2}.jobTrack:before{left:75%;border-left:1px dashed #45546c}
+.job.scale span:last-child{display:flex;justify-content:space-between;color:#51697c;font-size:12px}
+@media(max-width:900px){#jobs{grid-template-columns:1fr;gap:12px}.job{grid-template-columns:112px 1fr;font-size:12px}}
+</style>
+<main>
+<header><div><div class="over">Sparrow &nbsp; / &nbsp; IT Hackathon 2026</div><h1>Phân bổ thời gian tìm kiếm</h1><p class="dim">12 đầu vào · Seed 2026 · 3 CPU mỗi tệp · Giới hạn 120 giây</p></div>
+<div class="tools"><a href="comparison.csv" download>CSV</a><a href="Output-F.zip" download>12 nghiệm F ↓</a></div></header>
+<div class="grid" id="metrics"></div>
+<section class="box"><div class="row"><h2 id="title">Số bộ theo đầu vào</h2><div class="tools"><button id="byfile" class="active">Theo tệp</button><button id="bytime">Theo thời gian</button></div></div>
+<svg id="chart" role="img" aria-label="Số bộ hoàn chỉnh của hai bản"></svg>
+<div class="row"><div class="legend"><span class="d">● E · Điều phối Python</span> &nbsp; <span class="e">◆ F · Điều phối Rust</span></div><span class="dim" id="hint"></span></div></section>
+<section class="box" id="replay"><div class="row"><h2>Phát lại phương án đã lưu</h2><div class="tools"><select id="case" aria-label="Đầu vào"></select><button id="prev" aria-label="Mốc trước">‹</button><button id="next" aria-label="Mốc sau">›</button><button id="end">Cuối</button></div></div>
+<div class="slider"><button id="play">Phát</button><input id="time" aria-label="Thời gian" type="range" min="0" max="120" step=".01" value="120"><output id="stamp"></output></div>
+<div class="timelineHead"><strong>Thời gian mỗi lượt tìm kiếm</strong><div class="key"><span>■ Tìm kiếm</span> <span>■ Nén</span> · Vạch đứt ở 90 s</div></div>
+<div id="jobs"></div><p class="note">Mỗi thanh là một tiến trình xếp khối. Chọn vị trí trên thanh để xem nghiệm đã lưu vào thời điểm đó. Các thanh thể hiện thời gian tồn tại của tiến trình, gồm cả lúc tạm dừng.</p>
+<div class="row labels" id="d"></div><canvas id="dmap" class="layout"></canvas>
+<div class="row labels" id="e"></div><canvas id="emap" class="layout"></canvas>
+<p class="note">Mỗi lần tăng số bộ hiển thị phương án đầu tiên đạt mức đó. Khi kết thúc, khung hình chuyển sang nghiệm cuối. Các sắc độ phân biệt từng bộ. Tọa độ hiển thị đã làm tròn, số liệu được kiểm tra trên JSON gốc.</p></section>
+<section class="box"><h2>Chi tiết 12 đầu vào</h2><p class="note" id="trial"></p><div class="scroll"><table><thead><tr><th>Chọn tệp</th><th>E</th><th>F</th><th>Δ F − E</th><th>E dùng vải</th><th>F dùng vải</th><th>E (s)</th><th>F (s)</th><th>F đạt mức cuối (s)</th></tr></thead><tbody id="table"></tbody></table></div>
+<p class="note" id="methods"></p></section></main>
+<script>
+const {cases,summary:s}=/*DATA*/;
+const $=id=>document.getElementById(id), fmt=(x,k=2)=>x.toFixed(k).replace('.',','), pct=x=>fmt(x*100)+'%', diff=n=>n>0?'+'+n:''+n;
+const colors=['#c63748','#00875f'], names=['E','F'], paths={repeat:'Nhân khối',mixed:'Ghép khối','tail-core-repeat':'Lấp chỗ trống rồi nhân khối','tail-core-mixed':'Lấp chỗ trống rồi ghép khối',tail:'Xếp phần dư'};
+let idx=0,bytime=false,timer,at=120;
+const pair=(d,e)=>'<span class="d">'+d+'</span> → <span class="e">'+e+'</span>';
+$('metrics').innerHTML=[['Tổng số bộ',pair(s.E.n,s.F.n)],['Dùng vải trung bình',pair(pct(s.E.utilization),pct(s.F.utilization))],['Thời gian TB (giây)',pair(fmt(s.E.wall),fmt(s.F.wall))],['Tăng / Bằng / Giảm',s.wins+' / '+s.ties+' / '+s.losses]].map(([a,b])=>'<div class="box"><div class="dim">'+a+'</div><div class="big">'+b+'</div></div>').join('');
+$('trial').textContent='E và F dùng cùng động cơ Sparrow và thư viện hình học. Mỗi tệp chạy với ngân sách 90/120 giây. Δ là số bộ F đạt thêm so với E.';
+$('methods').textContent='E dùng kết quả đã lưu. F chạy mới trên cùng nhóm CPU và seed. Mỗi cấu hình đo một lần. Thời gian trong bảng tính từ bên ngoài chương trình. Ở giây 90, E đã lưu '+s.E.at_90+' bộ và F đã lưu '+s.F.at_90+' bộ.';
+function frame(r,t){return r.frames.findLast(f=>f[0]<=t)||[0,0,0,'',[]]}
+function timeline(){
+  const types={original:'Thử lại',boundary:'Theo biên',core:'Lấp khe',warm:'Dùng nghiệm'};
+  $('jobs').innerHTML=cases[idx].runs.map((r,i)=>{
+    let lanes=r.jobs.map(j=>{
+      const mid=j.compress??j.end,label=j.k+' bộ · '+types[j.init];
+      const bar=(l,h,c)=>'<i style="left:'+l/1.2+'%;width:'+Math.max(0,h-l)/1.2+'%;background:'+c+'"></i>';
+      const detail=label+' · '+fmt(j.start)+'–'+fmt(j.end)+' s · '+j.iters+' vòng';
+      return '<div class="job"><span>'+label+'</span><button class="jobTrack" aria-label="'+detail+'" title="'+detail+'">'+bar(j.start,mid,'#4482b1')+bar(mid,j.end,'#cf8a37')+'</button></div>';
+    }).join('');
+    return '<div><strong style="color:'+colors[i]+'">'+names[i]+' · '+r.jobs.length+' lượt</strong><div class="job scale"><span></span><span><b>0</b><b>30</b><b>60</b><b>90</b><b>120 s</b></span></div>'+lanes+'</div>';
+  }).join('');
+  document.querySelectorAll('.jobTrack').forEach(b=>b.onclick=e=>{stop();let a=b.getBoundingClientRect();show(e.detail?Math.min(120,Math.max(0,120*(e.clientX-a.x)/a.width)):90)});
+}
+function select(i){idx=i;timeline();$('case').value=i;stop();show(120);chart();[...$('table').rows].forEach((r,k)=>r.classList.toggle('selected',k===i))}
+cases.forEach(({key,runs:[d,e]},i)=>{
+ $('case').add(new Option(key,i)); const a=d.frames.at(-1),b=e.frames.at(-1);
+ const row=$('table').insertRow();row.innerHTML='<td><button>'+key+'</button></td>'+[a[1],b[1],diff(b[1]-a[1]),pct(a[2]),pct(b[2]),fmt(d.wall),fmt(e.wall),fmt(e.frames.at(-2)[0])].map(v=>'<td>'+v+'</td>').join('');
+ row.querySelector('button').onclick=()=>{select(i);$('replay').scrollIntoView()}
+});
+function chart(){
+ const svg=$('chart'),w=svg.clientWidth,h=svg.clientHeight,pad=w<550?29:42,last=w-15;
+ const xs=bytime?[5,15,30,45,60,75,90,105,120]:cases.map((c,i)=>i);
+ const points=bytime?[...new Set([...xs,...cases.flatMap(c=>c.runs.flatMap(r=>r.frames.map(f=>f[0]).filter(t=>t>5)))])].sort((a,b)=>a-b):xs;
+ const series=[0,1].map(m=>points.map(t=>bytime?cases.reduce((sum,c)=>sum+frame(c.runs[m],t)[1],0):cases[t].runs[m].frames.at(-1)[1]));
+ const top=Math.max(...series.flat()),bottom=bytime?Math.min(...series.flat()):0,step=Math.max(1,Math.ceil((top-bottom)/5)),x=t=>pad+(t-points[0])/(points.at(-1)-points[0])*(last-pad), y=n=>h-30-(n-bottom)/(step*5)*(h-50);
+ let parts=[];const text=(x,y,v)=>parts.push('<text x="'+x+'" y="'+y+'" text-anchor="middle">'+v+'</text>');
+ for(let i=0;i<=5;i++){let n=bottom+i*step;parts.push('<path d="M'+pad+' '+y(n)+'H'+last+'" stroke="#e2e9f0"/>');text(pad/2-2,y(n)+4,n)}
+ xs.forEach(t=>text(x(t),h-8,bytime?t+'s':cases[t].key.slice(-3)));
+ if(!bytime)parts.push('<rect x="'+(x(idx)-10)+'" y="6" width="20" height="'+(h-32)+'" fill="#cbe1ee" opacity=".46" rx="5"/>');
+ series.forEach((values,i)=>{
+ const path=values.map((n,j)=>(!j?'M':bytime?'H':'L')+x(points[j])+(j&&bytime?'V':' ')+y(n)).join(' ');
+ parts.push('<path d="'+path+'" fill="none" stroke="'+colors[i]+'" stroke-width="'+(i?2.4:3.5)+'" stroke-dasharray="'+(i?'7 4':'none')+'"/>');
+ if(!bytime) values.forEach((n,j)=>parts.push(i?'<rect transform="translate('+x(j)+' '+y(n)+') rotate(45)" x="-3.5" y="-3.5" width="7" height="7" fill="'+colors[i]+'"/>':'<circle cx="'+x(j)+'" cy="'+y(n)+'" r="6" fill="'+colors[i]+'"/>'));
+ });
+ if(!bytime) xs.forEach(j=>{const a=series[0][j],b=series[1][j];if(a!==b)text(x(j),y(Math.max(a,b))-12,diff(b-a));let dx=(last-pad)/22;parts.push('<rect data-i="'+j+'" x="'+(x(j)-dx)+'" width="'+2*dx+'" height="'+h+'" fill="transparent" style="cursor:pointer"><title>'+cases[j].key+' · E '+a+' · F '+b+'</title></rect>')});
+ svg.innerHTML=parts.join('');
+ $('title').textContent=bytime?'Tổng số bộ đã lưu từ giây thứ 5':'Số bộ theo đầu vào';
+ $('hint').textContent=bytime?'Cộng 12 tệp ở cùng mốc thời gian':'Chọn mã tệp trên biểu đồ để phát lại';
+ $('bytime').classList.toggle('active',bytime);$('byfile').classList.toggle('active',!bytime)
+}
+function draw(c,d,items,i){
+ const scale=Math.min(2,devicePixelRatio)*c.clientWidth/d.L;
+ c.width=Math.round(scale*d.L);c.height=Math.round(scale*d.W);
+ const g=c.getContext('2d');g.setTransform(scale,0,0,-scale,0,c.height);
+ for(const [p,set,x,y,a] of items){const m=d.pieces[p];g.save();g.translate(x,y);g.rotate(a);g.beginPath();
+ if(m.radius)g.arc(0,0,m.radius,0,Math.PI*2);else{const [u,v]=m.vertices[0];m.vertices.forEach(([xx,yy])=>g.lineTo(xx-u,yy-v));g.closePath()}
+ g.fillStyle='hsl('+(i?158:354)+' 52% '+(40+set*17%37)+'%)';g.fill();g.strokeStyle='#ffffff';g.lineWidth=.55/scale;g.stroke();g.restore()}
+}
+function show(t){at=t;$('jobs').style.setProperty('--pos',t/1.2+'%');$('time').value=t;$('stamp').textContent=fmt(t)+' s';const c=cases[idx];c.runs.forEach((r,i)=>{const [stamp,n,u,why,items]=frame(r,t),id=i?'e':'d';
+ $(id).innerHTML='<strong class="'+id+'">'+names[i]+' · '+n+' bộ · '+pct(u)+'</strong><span class="dim">'+(n?(t>=r.seconds?'Nghiệm cuối · ':'')+paths[why]+' · '+fmt(stamp)+' s':'Chưa có nghiệm')+'</span>';draw($(id+'map'),c.sheet,items,i)})}
+function stop(){clearInterval(timer);timer=null;$('play').textContent='Phát'}
+$('time').oninput=e=>{stop();show(+e.target.value)};
+$('play').onclick=()=>{if(timer)return stop();if(at>=120)show(0);$('play').textContent='Dừng';timer=setInterval(()=>{show(Math.min(120,at+.5));if(at>=120)stop()},80)};
+$('case').onchange=e=>select(+e.target.value);
+$('end').onclick=()=>{stop();show(120)};
+function step(dir){stop();const ticks=[0,120,...cases[idx].runs.flatMap(r=>r.frames.map(f=>f[0]))].sort((a,b)=>dir*(a-b));show(ticks.find(t=>dir*(t-at)>1e-7)??at)}
+$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
+$('chart').onclick=e=>{if(e.target.dataset.i!==undefined)select(+e.target.dataset.i)};
+$('bytime').onclick=()=>{bytime=true;chart()};$('byfile').onclick=()=>{bytime=false;chart()};
+window.onresize=()=>{chart();show(at)};select(0)
+</script></html>

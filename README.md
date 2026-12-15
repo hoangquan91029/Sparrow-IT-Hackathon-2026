@@ -1,6 +1,84 @@
 # Sparrow cho bài toán Giác đủ bộ · IT Hackathon 2026
 
-[Phân công nhóm 5 người](PHAN-CONG-SPARROW-5-NGUOI.md) · [Tài liệu đề thi](tai-lieu/) · [Benchmark mới](results/anytime/benchmark.md) · [Tải output D](results/anytime/Output-D.zip)
+[Phân công nhóm 5 người](PHAN-CONG-SPARROW-5-NGUOI.md) · [Tài liệu đề thi](tai-lieu/) · [Benchmark A–D](results/anytime/benchmark.md) · [Tải output D](results/anytime/Output-D.zip)
+
+## Bản F · Điều phối bằng Rust
+
+[Tải bản F và các tệp benchmark trên GitHub Releases](https://github.com/hoangquan91029/Sparrow-IT-Hackathon-2026/releases/tag/rust-scheduler-f)
+
+Trong lần đo 12 tệp với seed 2026, F đạt **244 bộ** so với 242 bộ của E. Hai tệp `set_000253` và `set_000853` tăng mỗi tệp một bộ. Để xem lịch tìm kiếm trên máy, tải gói `Sparrow-Rust-Scheduler.zip`, giải nén và mở `results/rust-scheduler/benchmark.html`.
+
+[Phát lại lịch E và F](results/rust-scheduler/benchmark.html) · [Báo cáo](results/rust-scheduler/benchmark.md) · [Biểu đồ](results/rust-scheduler/comparison.png) · [Số liệu từng tệp](results/rust-scheduler/comparison.csv) · [12 nghiệm F](results/rust-scheduler/Output-F.zip)
+
+Dùng `bash setup.sh` để cài mới trên Linux x86-64. Nếu đã dựng bản E, chỉ cần biên dịch bộ điều phối. Từ thư mục gốc dự án, chạy các lệnh sau với một thư mục kết quả trống.
+
+```bash
+source env.sh
+cargo build --locked --release --manifest-path scheduler/Cargo.toml
+./run-sparrow.sh data/train/set_000253.json work/demo-f --workers 3 --seed 2026 --soft 90 --hard 120
+python3 geometry.py data/train/set_000253.json work/demo-f/result.json
+```
+
+Lệnh `run-sparrow.sh` chạy thẳng chương trình Rust. Có thể gọi `scheduler/target/release/sparrow-schedule` với các tham số tương tự sau khi nạp `env.sh`. Lệnh `python3 anytime.py ... --backend rust` vẫn chạy bản E để đối chiếu.
+
+- [main.rs](scheduler/src/main.rs) giám sát thời hạn bằng đồng hồ đơn điệu. Tiến trình cha kết thúc nhóm tối ưu nếu cần để bảo toàn nghiệm hợp lệ gần nhất. Kết quả trống dự phòng được khởi tạo trước khi đọc đầu vào.
+- [run.rs](scheduler/src/run.rs) khởi chạy và thu hồi worker Sparrow, đọc tiến độ, cấp hạn mức vòng lặp, tạm dừng worker khi cần CPU cho xử lý hình học, chuyển sang nén, chọn thời điểm ghép khối và xếp phần dư. Gần hạn cứng, bộ điều phối chừa thời gian để dừng và lưu số liệu.
+- [policy.rs](scheduler/src/policy.rs) chọn khối theo số mảnh và số đỉnh. Với đầu vào nhiều đỉnh, lịch ưu tiên thử lại khối nhỏ bằng khởi tạo khác. Điểm ưu tiên phụ thuộc vào mức cần thu hẹp để vừa thêm một bộ, tốc độ cải thiện gần đây, chi phí vòng lặp và khả năng chia hết của số bộ đích cho kích thước khối. Sau mốc mềm không mở lượt mới. Lượt có cơ hội tăng số bộ được giữ lâu hơn để nén.
+- [schedule_geometry.py](schedule_geometry.py) là tiến trình Python duy trì kho hình học và thực hiện yêu cầu qua luồng JSON. Phần này ghép khối bằng quy hoạch động, gọi thư viện Rust của E, kiểm tra độc lập, lưu `best-N.json` khi số bộ tăng và thay `result.json` bằng thao tác đổi tên nguyên tử. Chỉ `result.json` là nghiệm cuối. Các tệp trong `job-*` chỉ là dữ liệu trung gian.
+
+### Đo lại E và F
+
+Mốc E ở `results/rust-adaptive` đã được lưu trước khi thay đổi. Script kiểm tra SHA-256 và chạy F trên cùng 12 đầu vào, 4 nhóm CPU cố định [0,4,8], [1,5,9], [2,6,10], [3,7,11]. Máy cần truy cập đủ các CPU này để tái lập phép đo. Không có yêu cầu 12 CPU khi giải từng tệp. Dùng thư mục mới khi đổi mã hoặc môi trường.
+
+```bash
+source env.sh
+cargo test --locked --release --manifest-path scheduler/Cargo.toml
+python3 -m unittest -v test_project test_anytime test_native test_scheduler
+python3 schedule_benchmark.py work/bench-f
+python3 schedule_report.py work/bench-f
+```
+
+Mở `work/bench-f/benchmark.html` ngoại tuyến, chọn tệp và nhấn vào thanh thời gian từng tiến trình. Màu xanh lam đánh dấu tìm kiếm và màu cam biểu thị nén. Hai sơ đồ hiển thị nghiệm lần đầu đạt số bộ tại thời điểm đó và chuyển sang nghiệm cuối lúc kết thúc. CSV và ZIP tải từ cùng thư mục. Cờ `--second` của script báo cáo dùng thêm gói kiểm tra độc lập `giac_du_bo` khi có sẵn trong PYTHONPATH.
+
+Gói `Sparrow-Rust-Scheduler.zip` chứa mã nguồn, dữ liệu train, mốc E, lần đo F và nhật ký phát lại. Kho đầy đủ giữ các báo cáo khác, tài liệu lịch sử và tệp minh họa bên thứ ba. Không đóng gói môi trường cài đặt, thư viện kiểm tra thứ hai hoặc tệp nhị phân đã biên dịch.
+
+## Rust và Tail Packing · So sánh với Adaptive Anytime D
+
+[Phát lại D và E](results/rust-adaptive/benchmark.html) · [Báo cáo 12 đầu vào](results/rust-adaptive/benchmark.md) · [CSV](results/rust-adaptive/comparison.csv) · [12 nghiệm E](results/rust-adaptive/Output-E.zip) · [Lần thử đầu](results/rust-tail/benchmark.md)
+
+Bản E dùng Rust cho khoảng dịch giữa hai khối, kiểm tra va chạm khi ghép, biến đổi tọa độ khi nhân hoặc đảo khối và tìm vị trí xếp phần dư. Sparrow tiếp tục chạy tìm kiếm bằng Rust. Python quản lý thời gian, chọn và ghép các khối bằng quy hoạch động, đóng gói dữ liệu và xác minh nghiệm cuối. Cờ `--backend python` giữ đường xử lý của D, bao gồm worker Sparrow viết bằng Rust ở cả hai bản.
+
+- `native/lib.rs` tìm khoảng dịch bằng 14 vòng chia đôi, lọc cặp theo hộp bao và đo khoảng cách qua GEOS. `native/tail.rs` dò khoảng trống theo hàng trên lưới, thử các hướng xoay, kiểm tra lại hình học liên tục với khoảng cách mục tiêu 1,025 mm. Thời hạn và việc thiếu bất kỳ chi tiết nào đều có thể làm một lượt thử bị hủy.
+- `native_geometry.py` chuyển dữ liệu qua ctypes, thử ghép thêm khối, đưa chi tiết vượt mép vào vùng trống hoặc xếp một bộ mới. Một nhánh khác xếp các mảnh lớn trước rồi lấp các mảnh nhỏ trước khi nhân khối. Mỗi nghiệm được kiểm tra lại với toàn bộ nhu cầu trước khi lưu.
+- `results/rust-tail` lưu lần thử đầu với hai lượt ưu tiên khối hoãn chi tiết nhỏ. `results/rust-adaptive` lưu lần đo cuối với lịch đã điều chỉnh. Khi bộ điều phối giới hạn kích thước khối dưới 4 bộ, E ưu tiên thử lại với đủ chi tiết và giới hạn nhánh hoãn ở khối 2 bộ. Hai lượt dùng cùng danh sách đầu vào. Không lựa chọn kết quả tốt nhất từng tệp giữa hai lượt.
+- `results/anytime/*/D` là mốc đã lưu trước thay đổi. Bản sao mã cũ ở `rollback/pre-rust-tail.tar.gz`. Mã khác biệt của lần thử đầu ở `results/rust-tail/first-source/`. Có thể thay hai tệp tương ứng trong một bản sao dự án để tái lập lần thử đầu.
+- Gói `Sparrow-Rust-Tail.zip` tập trung vào mã giải, 1.000 tệp dữ liệu, benchmark D và hai lượt E cùng nhật ký, nghiệm và mốc để phát lại. Các tài liệu, trang web lịch sử, ảnh GIF minh họa và thí nghiệm gốc của Sparrow nằm trong kho đầy đủ. Gói không chứa môi trường Python, thư mục biên dịch hay thư viện kiểm tra thứ hai.
+
+### Chạy trên Linux x86-64
+
+Máy mới chạy `bash setup.sh` một lần. Nếu đã dựng Sparrow, chỉ cần dựng lại thư viện hình học. Mỗi lệnh giải dùng một thư mục trống.
+
+```bash
+source env.sh
+python3 build_native.py
+python3 -m unittest -v test_project test_anytime test_native
+python3 anytime.py data/train/set_000272.json work/demo-e --backend rust --soft 90 --hard 120
+python3 geometry.py data/train/set_000272.json work/demo-e/result.json
+```
+
+### Đo lại 12 tệp
+
+Script dùng đúng bốn nhóm CPU logic từ 0 đến 11 trong `results/anytime/manifest.json`, kiểm tra hash đầu vào và nghiệm D, dùng seed 2026 và giới hạn 90/120 giây. Mỗi lượt độc lập có thể khác nhau vì bộ điều phối dựa vào thời gian thực. Đo pitch riêng sau khi lượt giải kết thúc. Cờ tùy chọn `--second` của `rust_report.py` yêu cầu gói kiểm tra cục bộ `giac_du_bo` trong PYTHONPATH.
+
+```bash
+source env.sh
+python3 rust_benchmark.py work/compare-e
+taskset -c 0 python3 pitch_benchmark.py work/compare-e
+python3 rust_report.py work/compare-e
+python3 rust_dashboard.py work/compare-e
+```
+
+Mở `work/compare-e/benchmark.html` để xem. Trang đọc trực tiếp dữ liệu nhúng, cho phép phát lại các mốc tăng số bộ và nghiệm cuối. `Output-E.zip` chứa 12 tệp JSON lấy tên tương ứng với đầu vào.
 
 ## Bắt đầu sau khi clone
 
@@ -21,7 +99,7 @@ Trong phép đo mới, A và B tương ứng với cờ A và D của chương t
 ```bash
 source env.sh
 cargo build --manifest-path sparrow/Cargo.toml --release --locked -p sparrow --bin anytime
-python3 anytime.py data/train/set_000272.json work/demo-d --soft 90 --hard 120
+python3 anytime.py data/train/set_000272.json work/demo-d --backend python --soft 90 --hard 120
 python3 geometry.py data/train/set_000272.json work/demo-d/result.json
 python3 -m unittest -v test_project test_anytime
 ```

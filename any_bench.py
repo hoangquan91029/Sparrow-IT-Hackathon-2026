@@ -48,6 +48,7 @@ def main():
                     ",".join(map(str, pool)),
                     sys.executable,
                     "anytime.py",
+                    "--backend", "python",
                     str(f),
                     str(out),
                     "--soft",

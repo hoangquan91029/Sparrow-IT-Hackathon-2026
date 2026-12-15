@@ -1,0 +1,12 @@
+16:58:15 set_000870.json D 32 E 33 99.926 {'pitch_calls': 3016, 'repair_attempts': 12, 'packing_calls': 49, 'probes': 82475, 'pieces_placed_in_trials': 792, 'completed_trials': 23, 'completed_cores': 23}
+16:58:32 set_000831.json D 20 E 20 117.281 {'pitch_calls': 2040, 'repair_attempts': 16, 'packing_calls': 60, 'probes': 25874, 'pieces_placed_in_trials': 532, 'completed_trials': 35, 'completed_cores': 35}
+16:58:33 set_000272.json D 15 E 15 118.087 {'pitch_calls': 2129, 'repair_attempts': 15, 'packing_calls': 58, 'probes': 20055, 'pieces_placed_in_trials': 390, 'completed_trials': 32, 'completed_cores': 32}
+16:58:33 set_000853.json D 33 E 33 118.246 {'pitch_calls': 2190, 'repair_attempts': 16, 'packing_calls': 54, 'probes': 26831, 'pieces_placed_in_trials': 317, 'completed_trials': 30, 'completed_cores': 30}
+17:00:08 set_000253.json D 23 E 22 95.93 {'pitch_calls': 1202, 'repair_attempts': 13, 'packing_calls': 33, 'probes': 9480, 'pieces_placed_in_trials': 171, 'completed_trials': 10, 'completed_cores': 10}
+17:00:11 set_000359.json D 17 E 17 98.04 {'pitch_calls': 817, 'repair_attempts': 13, 'packing_calls': 36, 'probes': 5063, 'pieces_placed_in_trials': 117, 'completed_trials': 16, 'completed_cores': 16}
+17:00:13 set_000229.json D 28 E 28 118.383 {'pitch_calls': 2026, 'repair_attempts': 16, 'packing_calls': 62, 'probes': 42217, 'pieces_placed_in_trials': 681, 'completed_trials': 38, 'completed_cores': 38}
+17:00:26 set_000263.json D 23 E 23 113.253 {'pitch_calls': 1355, 'repair_attempts': 14, 'packing_calls': 35, 'probes': 7015, 'pieces_placed_in_trials': 131, 'completed_trials': 12, 'completed_cores': 12}
+17:02:05 set_000222.json D 9 E 9 113.877 {'pitch_calls': 1378, 'repair_attempts': 13, 'packing_calls': 41, 'probes': 19104, 'pieces_placed_in_trials': 472, 'completed_trials': 21, 'completed_cores': 21}
+17:02:06 set_000618.json D 18 E 18 118.43 {'pitch_calls': 1404, 'repair_attempts': 15, 'packing_calls': 47, 'probes': 19294, 'pieces_placed_in_trials': 362, 'completed_trials': 25, 'completed_cores': 25}
+17:02:11 set_000794.json D 14 E 14 118.413 {'pitch_calls': 1148, 'repair_attempts': 15, 'packing_calls': 23, 'probes': 232, 'pieces_placed_in_trials': 10}
+17:02:24 set_000242.json D 10 E 10 118.227 {'pitch_calls': 1068, 'repair_attempts': 14, 'packing_calls': 31, 'probes': 16528, 'pieces_placed_in_trials': 238, 'completed_trials': 9, 'completed_cores': 9}
