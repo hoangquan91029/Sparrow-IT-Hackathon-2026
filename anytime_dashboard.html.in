@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sparrow · Output và benchmark</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6f9;color:#173449;font:15px/1.5 "Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}main{width:min(1180px,94%);margin:30px auto}h1,h2,p{margin:0}h1{font-size:clamp(24px,3vw,34px);letter-spacing:-1px}h2{font-size:19px}p{color:#456177}a{color:#066f61;font-weight:650;text-decoration:none}a:hover{text-decoration:underline}.top,.flex,nav{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}nav{justify-content:start;gap:15px;font-size:14px}.tag{font-size:12px;font-weight:bold;letter-spacing:1.7px;color:#087e67}section,.tile{border:1px solid #dce5ea;background:white;border-radius:13px;padding:19px;box-shadow:0 1px 3px #224c6607}section{margin:15px 0}.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:21px}.tile{padding:15px;text-align:left;white-space:normal;font-size:14px}.tile b{display:block;font-size:28px;letter-spacing:-.9px;margin:7px 0}.tile span{display:block;color:#496478;font-weight:400}.tile[aria-pressed=true]{border-color:var(--c);box-shadow:inset 0 -3px var(--c)}.tile strong{color:var(--c)}button,select{font:inherit;font-size:14px;cursor:pointer;color:inherit;background:#fff;border:1px solid #c9d6df;padding:7px 12px;border-radius:8px;font-weight:650}button:hover{background:#f1f8f8}button:focus-visible,select:focus-visible{outline:3px solid #64d0bf}
+#lead{margin-top:12px}.small,footer{font-size:13px;color:#516b7e}canvas{display:block;width:100%;border:1px solid #c7d6de;margin:15px 0 11px;background:#f7f9fa}.details{display:flex;flex-wrap:wrap;gap:10px 24px;margin-top:8px;font-size:14px}.details span{color:#627989}.scroll{overflow:auto}table{width:100%;white-space:nowrap;border-collapse:collapse;margin:12px 0;font-size:14px;text-align:right}td,th{padding:9px 12px;border-bottom:1px solid #e6edf1}th{font-size:13px;color:#546e7d;background:#f4f7f9}td:first-child,th:first-child{text-align:left}td button{background:transparent;border:0;color:#066f61;padding:1px 0}tr.sel{background:#eaf7f4}.pos{color:#057660;font-weight:bold}.neg{color:#c22639;font-weight:bold}input{width:100%;accent-color:#087e67}.bar{display:grid;grid-template-columns:150px 1fr 95px;align-items:center;gap:14px;margin:8px 0}.bar div{height:13px;background:#f1f5f7;border-radius:5px;overflow:hidden}.bar i{display:block;height:100%;background:var(--c);border-radius:4px}.bar b{text-align:right}#bars{margin:16px 0}.marks{display:flex;gap:6px;flex-wrap:wrap}img{max-width:100%;height:auto}details summary{cursor:pointer;font-weight:700}details p{margin:10px 0}footer{margin:18px 0 32px}
+@media(max-width:740px){.tiles{grid-template-columns:1fr 1fr;gap:8px}.tile,section{padding:12px}.tile{font-size:13px}.tile b{font-size:23px}.tile span{font-size:12px}.bar{grid-template-columns:25px 1fr 69px;gap:5px}.bar small{display:none}nav{gap:10px}main{margin-top:18px}.details{gap:5px 10px}td,th{padding:7px}h2{font-size:17px}}
+</style></head><body><main>
+<div class="top"><div><div class="tag">SPARROW   /   IT HACKATHON 2026</div><h1>Output và benchmark</h1></div><nav><a href="Output-D.zip" download>Tải output D ↓</a><a href="metrics.csv" download>CSV ↓</a><a href="benchmark.md">Báo cáo</a></nav></div>
+<p id="lead"></p><div id="tiles" class="tiles"></div>
+<section id="layout">
+<div class="flex"><h2 id="title"></h2><div class="flex"><select id="file" aria-label="Tệp đầu vào"></select><a id="download" download>JSON ↓</a></div></div>
+<canvas id="fabric" width="2400" height="600" aria-label="Sơ đồ xếp cuối cùng đã xác nhận"></canvas>
+<div id="info" class="details"></div>
+<p class="small">Mỗi bộ có một màu, bảng màu lặp lại sau 7 bộ. Chọn thẻ A, B, C hoặc D để đổi phương án.</p>
+</section>
+<section><div class="flex"><h2>Số bộ đã xác nhận theo thời gian</h2><b id="clock"></b></div><div id="bars"></div>
+<input type="range" min="0" max="120" step=".1" value="120" aria-label="Thời gian tính bằng giây" id="time">
+<div class="flex"><p class="small">Kéo thanh thời gian để so sánh tại cùng một mốc.</p><div class="marks" id="marks"></div></div>
+</section>
+<section><h2>Chất lượng và chi phí tính toán</h2><div class="scroll"><table><thead><tr><th>Bản</th><th>Bộ</th><th>Vải dùng</th><th>TB (s)</th><th>P95 (s)</th><th>Max (s)</th><th>Đầu tiên (s)</th><th>Đạt đỉnh (s)</th><th>CPU TB (s)</th><th>Gap (mm)</th></tr></thead><tbody id="summary"></tbody></table></div>
+<p class="small">Đầu tiên và đạt đỉnh là thời gian trung bình đến khi lưu nghiệm có bộ đầu tiên và lần đầu đạt số bộ cuối cùng. Xem cách đo ở cuối trang.</p></section>
+<section><div class="flex"><h2>Kết quả từng tệp</h2><select id="reference" aria-label="Mốc so sánh"><option value="B">D so với B</option><option value="A">D so với A</option><option value="C">D so với C</option></select></div>
+<div class="scroll"><table><thead><tr><th>Tệp</th><th>A</th><th>B</th><th>C</th><th>D</th><th>Chênh lệch</th><th>D sau 90 s</th><th>D dùng vải</th><th>D chạy (s)</th></tr></thead><tbody id="files"></tbody></table></div>
+<p class="small">Nhấn tên tệp để xem sơ đồ. Cột “D sau 90 s” là số bộ tăng thêm từ sau mốc 90 giây đến khi dừng.</p></section>
+<section><details open><summary>Biểu đồ đường · <a href="comparison.png" download>Tải PNG ↓</a></summary><img src="comparison.png" alt="Đồ thị số bộ và thời gian theo từng tệp"></details></section>
+<section><details open><summary>Cách đọc benchmark</summary>
+<p id="status"></p><p id="method"></p>
+<p>A là bản tuần tự dựng lại. B ghép block song song với khởi tạo hình học. C dùng Anytime với hạn cứng 90 giây. D đặt mốc mềm 90 và hạn cứng 120 giây cho cả lượt. Mỗi tệp được chạy một lần cho từng cấu hình, cùng seed 2026 và nhóm 3 CPU logic. Kết quả có thể dao động theo tải máy.</p>
+<p>Wall được đo bên trong chương trình bằng đồng hồ đơn điệu. Thời gian CPU cộng dồn trên các tiến trình. P95 nội suy tuyến tính. Các giới hạn hình học được kiểm tra lại bằng hai bộ kiểm tra cục bộ. Đây là kết quả trên mẫu 12 tệp, chưa phải điểm chấm chính thức trên 1.000 tệp.</p>
+<nav><a href="summary.csv">Tổng hợp CSV</a><a href="pairs.csv">Từng tệp</a><a href="milestones.csv">Lịch sử</a><a href="checks.json">Kiểm tra hình học</a></nav>
+</details></section>
+<footer>Sparrow Trace · IT Hackathon 2026 · 15/12/2026</footer>
+</main><script>
+const {summary,rows,historyByFile,frames,names,colors}=__BENCHMARK__;
+const $=id=>document.getElementById(id),modes=[..."ABCD"],files=Object.keys(frames);
+const fmt=(x,d=2)=>x.toLocaleString('vi-VN',{minimumFractionDigits:d,maximumFractionDigits:d});
+const get=(f,m)=>rows.find(r=>r.input===f&&r.mode===m);
+let mode="D";
+const A=summary.A,B=summary.B,C=summary.C,D=summary.D;
+const signed=x=>x>0?'+'+x:String(x);
+const td=(arr,cls='')=>'<tr class="'+cls+'">'+arr.map(x=>'<td>'+x+'</td>').join('')+'</tr>';
+$("lead").textContent=files.length+" tệp · D xếp được "+D.sets+" bộ ("+signed(D.sets-B.sets)+" so với B). Thời gian trung bình gấp "+fmt(D.mean_wall_s/B.mean_wall_s)+" lần B.";
+$("status").textContent=rows.length+" output hợp lệ. Có "+rows.reduce((a,r)=>a+Number(r.worker_timeout),0)+" lượt worker quá giờ và "+rows.reduce((a,r)=>a+Number(r.global_timeout),0)+" lượt vượt hạn toàn cục.";
+$("method").textContent=rows.filter(r=>Number(r.recovered)).length+" lượt đã kết thúc và được kiểm tra lại sau gián đoạn, thiếu số đo thời gian ngoài chương trình.";
+for(const f of files)$("file").add(new Option(f,f));
+for(const [j,m] of modes.entries()){
+  let s=summary[m],b=document.createElement('button');
+  b.className='tile';b.style.setProperty('--c',colors[j]);
+  b.innerHTML='<strong>'+m+' · '+names[j]+'</strong><b>'+s.sets+' bộ</b><span>'+fmt(s.mean_utilization_pct)+'% vải · '+fmt(s.mean_wall_s)+' s/tệp</span>';
+  b.onclick=()=>{mode=m;render()};$("tiles").append(b);
+  $("summary").innerHTML+=td([m,s.sets,fmt(s.mean_utilization_pct)+'%',...[s.mean_wall_s,s.p95_s,s.max_s,s.mean_first_valid_s,s.mean_best_count_s,s.mean_cpu_s].map(v=>fmt(v)),fmt(s.min_gap_mm,5)]);
+}
+function render(){
+ const key=$("file").value,r=get(key,mode),{d,poses}=frames[key];
+ [...$("tiles").children].forEach((b,i)=>b.setAttribute("aria-pressed",modes[i]===mode));
+ $("title").textContent=mode+" · "+r.sets+" bộ trên tấm "+d.L+" × "+d.W+" mm";
+ $("download").href="output/"+mode+"/"+key;$("download").download=key;
+ const canvas=$("fabric"),ctx=canvas.getContext("2d");
+ ctx.setTransform(canvas.width/d.L,0,0,canvas.height/d.W,0,0);ctx.clearRect(0,0,d.L,d.W);
+ const palette=["#0c9786","#4982ce","#de9142","#8464be","#428891","#d46d6a","#678e51"];
+ for(const [i,set,x,y,a] of poses[mode]){
+ const p=d.pieces[i];ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.beginPath();
+ if(p.radius)ctx.arc(0,0,p.radius,0,Math.PI*2);
+ else {const [u,v]=p.vertices[0];for(const [px,py] of p.vertices)ctx.lineTo(px-u,py-v);ctx.closePath();}
+ ctx.fillStyle=palette[(set-1)%7];ctx.fill();ctx.strokeStyle="#153345";ctx.lineWidth=1.65;ctx.stroke();ctx.restore();
+ }
+ $("info").innerHTML=[["Mảnh",r.placements],["Dùng vải",fmt(r.utilization_pct)+"%"],["Khe nhỏ nhất",fmt(r.min_gap_mm,5)+" mm"],["Đạt "+r.sets+" bộ",fmt(r.best_count_s)+" s"],["Dừng",fmt(r.wall_s)+" s"]].map(([a,b])=>'<div><span>'+a+'</span> <b>'+b+'</b></div>').join("");
+ const ref=$("reference").value;
+ $("files").innerHTML=files.map(f=>{const d=get(f,"D"),diff=d.sets-get(f,ref).sets;return td(['<button>'+f+'</button>',...modes.map(m=>get(f,m).sets),'<span class="'+(diff>0?'pos':diff<0?'neg':'')+'">'+signed(diff)+'</span>',signed(d.gain_after_90s),fmt(d.utilization_pct)+'%',fmt(d.wall_s)],key===f?'sel':'')}).join("");
+ [...$("files").querySelectorAll('button')].forEach((b,i)=>b.onclick=()=>{$("file").value=files[i];render();$("tiles").scrollIntoView()});
+}
+function update(){
+ const t=Number($("time").value);$("clock").textContent=fmt(t,1)+" s";
+ $("bars").innerHTML=modes.map((m,i)=>{
+ const n=files.reduce((a,f)=>a+(historyByFile[f][m].filter(p=>p[0]<=t).at(-1)?.[1]||0),0);
+ return '<div class="bar" style="--c:'+colors[i]+'"><span>'+m+' <small>· '+names[i]+'</small></span><div><i style="width:'+(100*n/Math.max(...modes.map(k=>summary[k].sets)))+'%"></i></div><b>'+n+' bộ</b></div>';
+ }).join("");
+}
+for(const sec of [1,30,60,90,120]){const b=document.createElement("button");b.textContent=sec+" s";b.onclick=()=>{$("time").value=sec;update()};$("marks").append(b)}
+$("reference").onchange=$("file").onchange=render;$("time").oninput=update;render();update();
+</script></body></html>

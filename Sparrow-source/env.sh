@@ -1,0 +1,4 @@
+export CARGO_HOME="$PWD/.tools/cargo" RUSTUP_HOME="$PWD/.tools/rustup"
+export PATH="$CARGO_HOME/bin:$PWD/.tools/venv/bin:$PATH"
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+export CARGO_PROFILE_RELEASE_LTO=false CARGO_PROFILE_RELEASE_CODEGEN_UNITS=12

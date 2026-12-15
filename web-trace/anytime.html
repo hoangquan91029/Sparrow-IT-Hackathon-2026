@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sparrow Trace · Adaptive Anytime</title>
+<link rel="stylesheet" href="anytime.css">
+</head>
+<body>
+<header><div class="wrap top"><a href="index.html" class="brand"><svg viewBox="0 0 44 40" width="36" height="34" aria-hidden="true"><path d="M1 3 37 19 17 23Z" fill="#00a88c"/><path d="M1 3 16 31 19 20Z" fill="#087968"/><path d="M11 38 19 20 37 19Z" fill="#144863"/><path d="M24 14 34 9 43 14 35 14 37 19Z" fill="#087968"/></svg>Sparrow <b>Trace</b></a><a href="index.html">← Xếp từng mảnh</a></div></header>
+<main class="wrap">
+<section class="heading"><div><div class="kicker">PHÁT LẠI BENCHMARK</div><h1>Adaptive Anytime</h1></div>
+<div class="picks"><select id="file" aria-label="Tệp đầu vào"></select><div class="modes"><button id="C">C · 90 s</button><button id="D">D · 120 s</button></div></div></section>
+<p id="error" role="alert" hidden></p>
+<div id="view" hidden>
+<div class="stats card">
+<div><span>Bộ đã xác nhận</span><b id="n"></b></div><div><span>Đã chạy</span><b id="elapsed"></b></div><div><span>Còn đến hạn cứng</span><b id="left"></b></div><div><span>Mềm / Cứng</span><b id="limits"></b></div><div><span>Worker / CPU</span><b id="cpu"></b></div>
+</div>
+<div class="grid">
+<section class="card board">
+<div class="row"><h2 id="sheetTitle">Sơ đồ đã xác nhận</h2><span id="dim"></span></div>
+<canvas width="2400" height="600" id="cloth" aria-label="Vị trí các mảnh tại mốc tăng số bộ gần nhất"></canvas>
+<div class="row note"><span id="caption"></span><span id="reserve"></span></div>
+<div id="graph"></div>
+<input type="range" min="0" value="0" id="seek" aria-label="Chuyển sự kiện">
+<div class="controls"><button id="first" title="Về đầu">|‹</button><button id="prev" title="Trước">‹</button><button id="play">▶ Phát</button><button id="next" title="Tiếp">›</button><button id="end" title="Kết quả">›|</button>
+<select id="speed" aria-label="Tốc độ"><option>1×</option><option selected>4×</option><option>10×</option><option>30×</option></select><span id="step"></span></div>
+</section>
+<aside class="card">
+<div class="kicker">BỘ ĐIỀU PHỐI</div>
+<h2 id="action"></h2><p id="why"></p>
+<div class="statuses"><span class="search">Tìm kiếm</span><span class="feasible">Block khả thi</span><span class="valid">Đã xác nhận</span></div>
+<div class="row"><h3>Sự kiện gần nhất</h3><select id="filter" aria-label="Lọc sự kiện"><option value="all">Tất cả</option><option value="decide">Quyết định</option><option value="restart">Đổi seed</option><option value="gain">Tăng bộ</option></select></div>
+<div id="log"></div>
+</aside>
+</div>
+<section class="card table">
+<div class="row"><h2>Phân bổ tìm kiếm</h2><span id="summary"></span></div>
+<div class="scroll"><table><thead><tr><th>Worker</th><th>Block</th><th>Seed</th><th>Giai đoạn</th><th>Vòng GLS</th><th>Độ sâu cấp</th><th>ms/vòng</th><th>Dài · mm</th><th>Pitch · mm</th><th>Mật độ</th><th>Giảm mm/s</th><th>Ước tính bộ</th><th>Quyết định</th></tr></thead><tbody id="workers"></tbody></table></div>
+<p>Độ sâu là số vòng GLS cấp thêm tại lệnh gần nhất. Số bộ ước tính dựa trên pitch. Chỉ kết quả vượt qua bộ kiểm tra hình học mới được ghi nhận.</p>
+</section>
+<section class="card history"><h2>Lịch sử tăng số bộ</h2><div id="history"></div></section>
+</div>
+</main>
+<script src="anytime-data/list.js"></script>
+<script src="anytime.js"></script>
+</body></html>

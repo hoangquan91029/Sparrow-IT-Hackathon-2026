@@ -1,0 +1,350 @@
+# Task: Implement Adaptive Anytime Optimization for Sparrow
+
+Hãy đóng vai Senior Algorithm Engineer chuyên về Computational Geometry, Irregular Nesting, Rust, Python và Parallel Computing.
+
+Tiếp tục phát triển hệ thống Sparrow cải tiến hiện tại. Không xây dựng lại hệ thống từ đầu và không loại bỏ các cải tiến đã triển khai thành công.
+
+## 1. Mục tiêu
+
+Hệ thống hiện tại đã triển khai thành công:
+
+- Geometric Preprocessing.
+- Boundary-aware Initial Placement.
+- Parallel Small-block Tiling.
+- Independent Geometric Validation.
+- Best Solution Checkpoint.
+- Benchmark System.
+- Sparrow Trace Website.
+
+Benchmark trên 12 input với ngân sách chuẩn cho thấy thời gian trung bình giảm từ 58,11 xuống 26,31 giây, đồng thời tăng tổng số bộ từ 235 lên 237.
+
+Tuy nhiên, hệ thống chưa tận dụng hết ngân sách tính toán tối đa 120 giây.
+
+Hãy triển khai Adaptive Anytime Optimization để chuyển phần thời gian tiết kiệm được thành chất lượng lời giải tốt hơn, ưu tiên tối đa hóa số complete sets.
+
+## 2. Thay đổi cơ chế giới hạn thời gian
+
+Loại bỏ việc sử dụng ngân sách thời gian cố định 12, 18 và 25 giây làm điều kiện kết thúc cuối cùng của ba Sparrow Worker.
+
+Có thể giữ các mốc này làm ngân sách khởi tạo hoặc checkpoint ban đầu, nhưng không được bắt buộc dừng worker nếu nó vẫn có khả năng cải thiện kết quả.
+
+Sử dụng hai giới hạn toàn cục:
+
+```python
+SOFT_DEADLINE = 90
+HARD_DEADLINE = 120
+
+ADAPTIVE_SEARCH_DEPTH = True
+ANYTIME_OPTIMIZATION = True
+DYNAMIC_RESOURCE_ALLOCATION = True
+```
+
+Trong đó:
+
+- SOFT_DEADLINE: thời gian hoàn thành mục tiêu.
+- HARD_DEADLINE: giới hạn tuyệt đối của toàn bộ pipeline.
+- Nếu chưa đến 90 giây và còn cơ hội cải thiện, tiếp tục tối ưu.
+- Nếu đã đến 90 giây nhưng còn phương án có triển vọng, cho phép tiếp tục sử dụng phần ngân sách còn lại.
+- Nếu không còn phương án đáng thử, kết thúc sớm.
+- Luôn dự phòng đủ thời gian cho validation, ghi output và dừng subprocess.
+
+Không được hiểu giới hạn 120 giây là 120 giây riêng cho mỗi worker.
+
+Sử dụng monotonic clock và global deadline xuyên suốt toàn bộ hệ thống.
+
+## 3. Adaptive Search Depth
+
+Sparrow sử dụng Guided Local Search, Exploration và Compression. Vì vậy, search depth cần được định nghĩa theo đơn vị công việc thực tế, chẳng hạn:
+
+- Số vòng lặp tối ưu.
+- Số bước Guided Local Search.
+- Số lần thử di chuyển hoặc xoay polygon.
+- Số bước compression.
+- Số lần thử cải thiện layout.
+
+Kiểm tra source code Rust hiện tại để xác định đơn vị đo phù hợp nhất.
+
+Không sử dụng một MAX_DEPTH cố định cho toàn bộ dataset.
+
+Tự động điều chỉnh chiều sâu tìm kiếm dựa trên:
+
+- Số polygon.
+- Tổng số đỉnh.
+- Độ phức tạp hình học.
+- Convexity.
+- Chi phí thực tế của mỗi vòng lặp.
+- Tốc độ cải thiện lời giải.
+- Ngân sách thời gian còn lại.
+
+Có thể sử dụng công thức khởi điểm:
+
+```python
+remaining_budget = (
+    global_deadline
+    - current_time
+    - reserved_time
+)
+
+adaptive_depth = max(
+    0,
+    int(remaining_budget / estimated_iteration_cost)
+)
+```
+
+Cập nhật estimated_iteration_cost liên tục bằng dữ liệu thực tế.
+
+Search depth chỉ là cơ chế điều phối khối lượng công việc, không thay thế global deadline và watchdog.
+
+## 4. Adaptive Optimization Controller
+
+Xây dựng một Controller trung tâm để quản lý tất cả Sparrow Worker và các tác vụ Tiling.
+
+Controller phải liên tục theo dõi:
+
+- Best feasible strip length.
+- Block density.
+- Pitch.
+- Complete sets hiện tại.
+- Estimated achievable complete sets.
+- Improvement rate.
+- Stagnation duration.
+- CPU availability.
+- Remaining wall-clock time.
+- Chi phí dự kiến của tác vụ tiếp theo.
+
+Sau mỗi checkpoint, Controller quyết định một trong các hành động:
+
+1. Tiếp tục tối ưu worker hiện tại.
+2. Tăng search depth.
+3. Chuyển từ exploration sang compression.
+4. Thử seed mới.
+5. Tạo thêm block ứng viên.
+6. Chạy Tail Packing.
+7. Thử kế hoạch Tiling khác.
+8. Dừng worker không còn triển vọng.
+9. Tái phân bổ CPU.
+10. Kết thúc và xuất lời giải tốt nhất.
+
+Không bắt buộc phải chờ cả ba worker hoàn thành mới bắt đầu đánh giá block và Tiling.
+
+## 5. Tận dụng ngân sách thời gian còn dư
+
+Sau khi tìm được lời giải khả thi đầu tiên, không kết thúc thuật toán ngay lập tức.
+
+Hãy triển khai các chiến lược bổ sung theo thứ tự ưu tiên.
+
+### Priority 1 — Improve Existing Blocks
+
+Tiếp tục tối ưu các block hiện tại nếu chúng vẫn có khả năng giảm chiều dài hoặc pitch.
+
+Ưu tiên block có khả năng được nhân bản nhiều lần vì cải thiện nhỏ trên một block có thể mang lại lợi ích lớn trên toàn bộ tấm vải.
+
+Không chỉ đánh giá block dựa trên density. Phải đánh giá tác động của block đối với số complete sets cuối cùng.
+
+### Priority 2 — Multi-seed Search
+
+Nếu worker không cải thiện sau một khoảng tìm kiếm phù hợp:
+
+- Lưu checkpoint hiện tại.
+- Thử seed mới.
+- Thử phương án khởi tạo hình học khác.
+- Thử cả initial placement gốc và initial placement cải tiến.
+- Giữ lại những block có tiềm năng tốt nhất.
+
+Không loại bỏ lời giải tốt đã tìm được khi restart.
+
+### Priority 3 — Adaptive Block Selection
+
+Không bắt buộc luôn sử dụng ba block 1, 2 và 3 set.
+
+Nếu còn tài nguyên và thời gian, cân nhắc:
+
+- Block 4 hoặc 5 set đối với input đơn giản.
+- Nhiều seed của block 1 hoặc 2 set đối với input phức tạp.
+- Các block có khả năng tận dụng phần vải dư tốt hơn.
+
+Ví dụ, nếu một set chứa 200 polygon, không bắt buộc phải xử lý đồng thời 200, 400 và 600 polygon. Có thể sử dụng ba worker với cấu hình 1 set, 1 set và 2 set.
+
+Việc lựa chọn phải dựa trên độ phức tạp thực tế, area bound và kết quả benchmark.
+
+### Priority 4 — Additional Tiling Plans
+
+Tận dụng thời gian còn lại để:
+
+- Thử thêm Normal Tiling.
+- Thử Alternate 180-degree Tiling.
+- Tối ưu pitch.
+- Thử giảm số bản sao block để tạo phần dư thuận lợi hơn.
+- Đánh giá nhiều kế hoạch Tiling.
+- Kết hợp các block khác kích thước nếu có thể triển khai an toàn và hiệu quả.
+
+Loại bỏ những kế hoạch có upper bound không thể vượt qua best solution hiện tại.
+
+### Priority 5 — Advanced Tail Packing
+
+Dành ngân sách phù hợp để cải thiện phần vải dư.
+
+Thử:
+
+- Nhiều giá trị complete sets mục tiêu.
+- Nhiều seed.
+- Boundary-aware placement.
+- Warm-start refinement nếu được source code hỗ trợ.
+- Tận dụng các khoảng trống giữa những block hiện tại nếu vẫn bảo đảm đủ số mảnh cho các set hoàn chỉnh.
+
+Không đánh đổi tính hợp lệ của lời giải để tăng số set.
+
+## 6. Intelligent Early Stopping
+
+Không tiếp tục chạy chỉ vì vẫn còn thời gian.
+
+Một tác vụ chỉ nên được tiếp tục nếu:
+
+- Còn đủ thời gian để thực hiện và kiểm tra kết quả.
+- Có khả năng cải thiện complete sets hoặc mở đường cho một kế hoạch tốt hơn.
+- Chi phí tìm kiếm tương xứng với lợi ích kỳ vọng.
+- Không làm mất ngân sách cần thiết của một tác vụ triển vọng hơn.
+
+Có thể xây dựng Priority Score:
+
+```python
+priority = (
+    expected_set_gain
+    * estimated_success_probability
+    / max(estimated_runtime, epsilon)
+)
+```
+
+Các đại lượng kỳ vọng cần được ước tính từ dữ liệu tìm kiếm thực tế hoặc heuristic được benchmark.
+
+Nếu đạt được upper bound toàn cục hợp lệ về số complete sets, có thể dừng tìm kiếm theo mục tiêu chính.
+
+Không coi stagnation hoặc một lần Sparrow tìm kiếm thất bại là bằng chứng đã đạt tối ưu toàn cục.
+
+## 7. Anytime Best Solution
+
+Hệ thống phải luôn duy trì lời giải hợp lệ tốt nhất đã tìm được.
+
+```python
+best_valid_solution = ...
+```
+
+Mỗi khi tìm được một lời giải tốt hơn:
+
+1. Kiểm tra bằng independent validator.
+2. So sánh số complete sets với best solution.
+3. Cập nhật checkpoint nếu tốt hơn.
+4. Ghi kết quả an toàn bằng atomic write.
+
+Nếu một worker bị crash, timeout hoặc trả về output lỗi, không được làm mất lời giải hợp lệ trước đó.
+
+Ưu tiên tối đa hóa số complete sets. Nếu hai lời giải có cùng số set, sử dụng chiều dài thực tế, khả năng giữ lại vùng vải dư liên tục hoặc tiêu chí phụ chính thức của đề thi để phân loại.
+
+Không giả định hai lời giải có cùng số set sẽ có tổng diện tích vải thừa khác nhau khi kích thước vải và diện tích các mảnh không đổi.
+
+## 8. Dynamic Resource Allocation
+
+Tái sử dụng CPU của những worker đã hoàn thành.
+
+Ví dụ:
+
+- Worker 1 hoàn thành sớm: thử thêm seed cho block 1.
+- Worker 2 đang cải thiện nhanh: cho phép tiếp tục.
+- Worker 3 không cải thiện: cân nhắc dừng và chuyển tài nguyên sang Tail Packing.
+- Nếu phát hiện block đặc biệt tốt: ưu tiên tối ưu pitch và kế hoạch nhân bản block đó.
+
+Tôn trọng CPU affinity, CPU quota và giới hạn phần cứng.
+
+Không tạo CPU oversubscription và không để tracing làm ảnh hưởng đáng kể đến kết quả benchmark.
+
+## 9. Final Deadline Protection
+
+Xây dựng cơ chế dự phòng linh hoạt trước HARD_DEADLINE.
+
+Thời gian dự phòng phải tính đến:
+
+- Dừng toàn bộ subprocess.
+- Validation.
+- Serialize JSON.
+- Ghi output.
+- Chi phí I/O và overhead bất thường.
+
+Khi không còn đủ ngân sách an toàn để bắt đầu hoặc tiếp tục tác vụ, sử dụng checkpoint hợp lệ tốt nhất.
+
+Watchdog phải có khả năng kết thúc worker bị treo hoặc không phản hồi.
+
+Mục tiêu là có output hợp lệ trước 120 giây, kể cả khi một tác vụ tối ưu gặp lỗi.
+
+## 10. Sparrow Trace Integration
+
+Cập nhật website tracing hiện tại để hiển thị thêm:
+
+- Global elapsed time.
+- Remaining time budget.
+- Soft deadline và hard deadline.
+- Adaptive search depth của từng worker.
+- CPU allocation.
+- Block improvement rate.
+- Current best complete sets.
+- Lịch sử cải thiện best solution.
+- Thời điểm restart và thay đổi seed.
+- Lý do tiếp tục hoặc dừng từng worker.
+- Các quyết định của Adaptive Controller.
+
+Phân biệt rõ trạng thái tìm kiếm, checkpoint khả thi và lời giải đã được validator xác nhận.
+
+## 11. Benchmark
+
+Thực hiện so sánh các cấu hình sau:
+
+A. Small-block Tiling tuần tự đã được dựng lại.
+
+B. Geometric Preprocessing + Parallel Small-block Tiling hiện tại.
+
+C. Phiên bản B + Adaptive Anytime Optimization với hard deadline 90 giây.
+
+D. Phiên bản B + Adaptive Anytime Optimization với soft deadline 90 giây và hard deadline 120 giây.
+
+Đo lường:
+
+- Total complete sets.
+- Fabric utilization.
+- Mean runtime.
+- P95 và maximum runtime.
+- Time to first valid solution.
+- Time to best solution.
+- Số set tăng thêm sau mốc 30, 60 và 90 giây.
+- Số file cải thiện, bằng nhau hoặc suy giảm.
+- CPU-time và wall-clock time.
+- Crash, timeout và invalid layout.
+- Minimum geometric gap.
+
+Bắt đầu với 12 input đã benchmark ở ngân sách chuẩn, sau đó mở rộng lên tập đại diện và toàn bộ 1.000 input nếu tài nguyên cho phép.
+
+Mục tiêu nghiên cứu là vượt mốc 17.943 complete sets trên toàn bộ dataset trong điều kiện benchmark tương đương.
+
+Không so sánh trực tiếp benchmark rút ngắn 0,2% ngân sách với benchmark đầy đủ để tuyên bố đã vượt baseline lịch sử.
+
+## 12. Implementation Requirements
+
+Hãy trực tiếp:
+
+- Audit source code Rust và Python hiện tại.
+- Xác định các điểm đang sử dụng time budget cố định.
+- Triển khai Adaptive Controller.
+- Bổ sung dynamic search depth và checkpoint nếu cần.
+- Triển khai tái phân bổ worker.
+- Cập nhật Tiling và Tail Packing scheduler.
+- Cập nhật website tracing.
+- Viết unit test và integration test.
+- Chạy benchmark thực tế.
+- Cập nhật báo cáo benchmark.
+- Giữ lại phiên bản hiện tại để rollback.
+
+Không tự tạo số liệu benchmark.
+
+Không thay đổi các ràng buộc hình học của Hackathon.
+
+Nguyên tắc tối ưu cuối cùng:
+
+**Find a valid solution early, preserve the best solution, continue searching while improvement is worthwhile, and always respect the global deadline.**

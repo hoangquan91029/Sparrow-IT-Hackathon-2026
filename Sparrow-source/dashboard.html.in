@@ -1,0 +1,86 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sparrow · So sánh sơ đồ cắt</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f7fb;color:#142f49;font:16px/1.48 system-ui,sans-serif}
+main{max-width:1110px;margin:auto;padding:34px 22px}header,.row,nav{display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:space-between}
+small{color:#426780;font-weight:650;letter-spacing:1px}h1{font-size:clamp(26px,4vw,42px);margin:6px 0 18px;line-height:1.2;letter-spacing:-1px}h2{font-size:19px;margin:4px 0}
+select,button,input{font:inherit;color:inherit;cursor:pointer}button,select{padding:7px 13px;border:1px solid #b7cbdf;border-radius:8px;background:white}
+button:hover,button.on{color:white;background:#173c5c}section{border:1px solid #dce6ef;border-radius:16px;background:white;padding:20px 24px;margin:18px 0}
+.a{color:#c82536}.d{color:#0c5fb9}p{color:#45627a;margin:10px 0}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:19px 0}
+.stats div{border-left:3px solid #b5cedf;padding-left:14px}.stats b{display:block;font-size:24px;font-variant-numeric:tabular-nums}
+svg{width:100%;display:block;overflow:visible;touch-action:pan-y}#lines{cursor:crosshair}canvas{width:100%;background:#f3f6fa;border:1px solid #abc0d3;margin-top:6px}
+#range{width:100%;accent-color:#173c5c}#detail{font-variant-numeric:tabular-nums;padding:12px 8px;background:#edf4fb;border-radius:8px;text-align:center}
+legend{display:flex;gap:18px;font-weight:650;flex-wrap:wrap}footer{padding-bottom:20px;color:#526d84;font-size:14px}
+[hidden]{display:none!important}@media(max-width:610px){main{padding:20px 10px}section{padding:14px 10px}.stats{grid-template-columns:1fr 1fr;font-size:13px}.stats b{font-size:17px}body{font-size:14px}nav{gap:6px}button{padding:6px}legend{gap:6px}#detail{text-align:left}}
+</style><main>
+<small>IT HACKATHON 2026　 /　 SPARROW</small>
+<header><h1>Giác đủ bộ trên một tấm vải</h1><select id="run" aria-label="Lượt chạy"></select></header>
+<p id="conditions"></p><div class="stats" id="stats"></div>
+<section><div class="row"><legend><span class="a">● A · Cũ dựng lại</span><span class="d">◆ D · Hình học + song song</span></legend>
+<nav><button class="on" id="sets">Số bộ</button><button id="time">Thời gian</button><button id="waste">Vải thừa</button></nav></div>
+<p id="unit"></p><svg id="lines" role="img" aria-label="Biểu đồ đường so sánh A và D"></svg>
+<div id="paging" hidden><input id="range" type="range" min="0" step="1" aria-label="Dịch cửa sổ dữ liệu"></div>
+<div class="row"><button id="prev" aria-label="Trước">←</button><select id="file" aria-label="Chọn mã đầu vào"></select><button id="next" aria-label="Sau">→</button></div>
+<p id="detail"></p>
+</section>
+<section id="layout"><div class="row"><h2>Sơ đồ cắt thực tế</h2><span id="code"></span></div>
+<p>Tấm vải 6.000 × 1.500 mm. Mỗi màu trên tấm vải biểu thị một bộ. Hình được vẽ từ tọa độ JSON đã kiểm tra.</p>
+<div class="a" id="captionA"></div><canvas id="A" width="2400" height="600"></canvas>
+<div class="d" id="captionD"></div><canvas id="D" width="2400" height="600"></canvas></section>
+<footer>Máy thử nghiệm Intel Core i5-12450HX · Seed 2026 · Kiểm tra độc lập bằng Shapely. Thời gian đo trên máy này phụ thuộc tải CPU. Đây là kết quả trên dữ liệu huấn luyện, chưa qua bộ chấm của Ban tổ chức.</footer>
+</main>
+<script>
+const runs=__DATA__,layouts=__LAYOUTS__,el=id=>document.getElementById(id),fmt=(x,n=2)=>x.toLocaleString('vi-VN',{minimumFractionDigits:n,maximumFractionDigits:n})
+let rows,idx=0,prop=1,start=0,N=12,w=960,pad=50
+const desc={1:'Số bộ hoàn chỉnh',3:'Thời gian toàn trình (giây)',5:'Diện tích vải thừa (m²)'}
+el('run').innerHTML=runs.map((r,i)=>'<option value="'+i+'">'+r.name+'</option>').join('')
+function load(){
+ const r=runs[+el('run').value],s=r.s;rows=r.rows;idx=0;start=0
+ el('conditions').textContent=r.note
+ el('stats').innerHTML=[['Tổng số bộ',fmt(s.A.sets,0)+' → '+fmt(s.D.sets,0)],['Giây / đầu vào',fmt(s.A.wall)+' → '+fmt(s.D.wall)],['Tăng / Bằng / Giảm',[s.paired.wins,s.paired.ties,s.paired.losses].join(' / ')]].map(x=>'<div>'+x[0]+'<b>'+x[1]+'</b></div>').join('')
+ el('file').innerHTML=rows.map((a,i)=>'<option value="'+i+'">set_'+a[0]+'.json</option>').join('')
+ el('layout').hidden=+el('run').value!==0
+ choose(+el('run').value===0?Math.max(0,rows.findIndex(a=>a[2]>a[1])):0)
+}
+function choose(i){
+ idx=Math.max(0,Math.min(rows.length-1,i))
+ let a=rows[idx]
+ el('file').value=idx
+ el('detail').innerHTML=['A','D'].map((m,j)=>'<b class="'+m.toLowerCase()+'">'+m+'　'+a[1+j]+' bộ　'+fmt(a[3+j])+' s　'+fmt(a[5+j],3)+' m² thừa</b>').join('　 /　 ')
+ if(!el('layout').hidden){
+   el('code').textContent='set_'+a[0]+'.json'
+   for(let j=0;j<2;j++){
+     let m='AD'[j],c=el(m).getContext('2d');c.setTransform(.4,0,0,-.4,0,600);c.clearRect(0,0,6000,1500)
+     el('caption'+m).textContent=m+'　'+a[1+j]+' bộ　•　'+fmt(100*(1-a[5+j]/9))+'% diện tích vải'
+     for(let [id,v] of layouts[a[0]][j]){c.fillStyle='hsl('+(id*137.508%360)+' 47% 61%)';c.beginPath();for(let k=0;k<v.length;k+=2)c.lineTo(v[k],v[k+1]);c.closePath();c.fill();c.strokeStyle='#243e5266';c.lineWidth=1.6;c.stroke()}
+   }
+ }
+ plot()
+}
+function plot(){
+ const svg=el('lines');w=Math.max(300,svg.clientWidth);pad=42
+ const ht=w<500?215:275
+ N=Math.min(rows.length,Math.max(5,Math.floor(w/32)))
+ start=Math.max(0,Math.min(rows.length-N,Math.min(idx,Math.max(start,idx-N+1))))
+ el('paging').hidden=rows.length<=N;el('range').max=rows.length-N;el('range').value=start
+ el('unit').textContent=desc[prop]+'  ·  '+(start+1)+'–'+(start+N)+' / '+rows.length+' đầu vào, theo mã tăng dần'
+ const arr=rows.slice(start,start+N),values=arr.flatMap(a=>a.slice(prop,prop+2)),max=prop===1?Math.ceil(Math.max(...values)*1.04/4)*4:Math.max(...values)*1.08
+ let x=i=>pad+(w-pad-27)*i/(N-1),y=v=>ht-34-(ht-48)*v/max
+ svg.setAttribute('viewBox','0 0 '+w+' '+ht)
+ let h=''
+ for(let i=0;i<=4;i++){let v=max*i/4;h+='<path stroke="#d8e4ee" d="M'+pad+' '+y(v)+' H'+(w-24)+'"/><text font-size="11" fill="#526d84" text-anchor="end" x="34" y="'+(y(v)+4)+'">'+fmt(v,prop===1?0:max<10?2:1)+'</text>'}
+ let stride=Math.ceil(N*66/w)
+ arr.forEach((a,i)=>{if(i%stride==0)h+='<text font-size="11" fill="#526d84" text-anchor="middle" x="'+x(i)+'" y="'+(ht-11)+'">'+a[0]+'</text>'})
+ h+='<path d="M'+x(idx-start)+' 10V'+(ht-32)+'" stroke="#849bb0" stroke-dasharray="3 3"/>'
+ ;['#d5313c','#1263c2'].forEach((color,j)=>{
+ h+='<polyline fill="none" stroke="'+color+'" stroke-width="'+(j?2.2:3)+'" stroke-dasharray="'+(j?'6 4':'none')+'" points="'+arr.map((a,i)=>x(i)+','+y(a[prop+j])).join(' ')+'"/>'
+ arr.forEach((a,i)=>{const X=x(i),Y=y(a[prop+j]);h+='<g transform="translate('+X+','+Y+') scale('+(i+start==idx?1.45:1)+')" fill="'+color+'">'+(j?'<path d="M-4 0L0 -4L4 0L0 4Z"/>':'<circle r="5"/>')+'</g>'})
+ })
+ svg.innerHTML=h
+}
+el('lines').onclick=e=>choose(start+Math.round((e.clientX-el('lines').getBoundingClientRect().left-pad)*(N-1)/(w-pad-27)))
+el('run').onchange=load;el('file').onchange=e=>choose(+e.target.value);el('prev').onclick=()=>choose(idx-1);el('next').onclick=()=>choose(idx+1)
+el('range').oninput=e=>{start=+e.target.value;choose(start)}
+;['sets','time','waste'].forEach((k,i)=>el(k).onclick=()=>{document.querySelector('button.on').classList.remove('on');el(k).classList.add('on');prop=2*i+1;plot()})
+window.onresize=plot;load()
+</script></html>

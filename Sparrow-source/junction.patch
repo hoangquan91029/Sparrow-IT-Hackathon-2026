@@ -1,0 +1,53 @@
+--- a/tiling.py
++++ b/tiling.py
+@@ -70,7 +70,7 @@
+     return dict(placements=out)
+ 
+ 
+-def pitch(a, b):
++def pitch(a, b, *, clearance_only=False):
+     # Restrict penetration to half of each span. Non-neighbour blocks then
+     # clear each other by construction. Binary search keeps only tested safe offsets.
+     gap = 1.025
+@@ -90,6 +90,8 @@
+         moved = sh.transform(b.g[n], lambda pts: pts + [dx, 0])
+         return bool(np.all(sh.distance(a.g[m], moved) >= gap + a.r[m] + b.r[n]))
+ 
++    if clearance_only:
++        return clear
+     for _ in range(14):
+         mid = (lo + hi) * 0.5
+         if clear(mid):
+@@ -99,6 +101,23 @@
+     return hi
+ 
+ 
++def checked_alternating_pitch(a, f, candidate):
++    # Concave contours can interlock at an isolated safe offset. Increasing
++    # that offset for the opposite junction can make the first one collide.
++    left = pitch(a, f, clearance_only=True)
++    right = pitch(f, a, clearance_only=True)
++    if left(candidate) and right(candidate):
++        return candidate
++    lo, hi = candidate, a.width + 1.025
++    for _ in range(14):
++        mid = (lo + hi) / 2
++        if left(mid) and right(mid):
++            hi = mid
++        else:
++            lo = mid
++    return hi
++
++
+ def plans(tiles, d):
+     cache = {}
+ 
+@@ -112,6 +131,8 @@
+     for a, f in allpairs:
+         for alt in (False, True):
+             p = max(step(a, f), step(f, a)) if alt else step(a, a)
++            if alt:
++                p = checked_alternating_pitch(a, f, p)
+             copies = 1 + math.floor((L - a.width) / p)
+             plan = [(f if alt and i % 2 else a, i * p) for i in range(copies)]
+             n = copies * a.k

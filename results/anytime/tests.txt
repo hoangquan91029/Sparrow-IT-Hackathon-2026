@@ -1,0 +1,31 @@
+test_both_contacts (test_project.Checker.test_both_contacts) ... ok
+test_circle_circle (test_project.Checker.test_circle_circle) ... ok
+test_circle_gap (test_project.Checker.test_circle_gap) ... ok
+test_concave_junction_regression (test_project.Checker.test_concave_junction_regression) ... ok
+test_concavity (test_project.Checker.test_concavity) ... ok
+test_dataset (test_project.Checker.test_dataset) ... ok
+test_example_empty (test_project.Checker.test_example_empty) ... ok
+test_pitch (test_project.Checker.test_pitch) ... ok
+test_reject (test_project.Checker.test_reject) ... ok
+test_schema (test_project.Checker.test_schema) ... ok
+test_support (test_project.Checker.test_support) ... ok
+test_tails (test_project.Checker.test_tails) ... ok
+test_all (test_project.Integration.test_all) ... ok
+test_deadline (test_project.Integration.test_deadline) ... ok
+test_fallback (test_project.Integration.test_fallback) ... ok
+test_worker_crash (test_project.Integration.test_worker_crash) ... ok
+test_crash_preserves_checkpoint (test_anytime.Faults.test_crash_preserves_checkpoint) ... ok
+test_hung_worker_reaped (test_anytime.Faults.test_hung_worker_reaped) ... ok
+test_invalid_candidate_and_tie (test_anytime.Faults.test_invalid_candidate_and_tie) ... ok
+test_malformed_preserves_checkpoint (test_anytime.Faults.test_malformed_preserves_checkpoint) ... ok
+test_pipeline_watchdog (test_anytime.Faults.test_pipeline_watchdog) ... ok
+test_real_engine (test_anytime.Faults.test_real_engine) ... ok
+test_complete_tail (test_anytime.Scheduler.test_complete_tail) ... ok
+test_complexity_and_upper (test_anytime.Scheduler.test_complexity_and_upper) ... ok
+test_depth (test_anytime.Scheduler.test_depth) ... ok
+test_directed_join_mixed (test_anytime.Scheduler.test_directed_join_mixed) ... ok
+
+----------------------------------------------------------------------
+Ran 26 tests in 12.637s
+
+OK

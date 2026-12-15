@@ -1,0 +1,15 @@
+# Local environments, compiler caches and generated build products
+/.tools/*
+!/.tools/*.py
+!/.tools/*.png
+/.ruff_cache/
+__pycache__/
+*.py[cod]
+/sparrow/target/
+/work/
+.env
+.env.*
+*.pem
+*.key
+# Large pre-Anytime bundle distributed with the private GitHub release
+/Sparrow-IT-Hackathon-2026-Full.zip
