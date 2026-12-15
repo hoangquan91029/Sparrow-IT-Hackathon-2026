@@ -13,10 +13,7 @@ if [[ -e sparrow/.git ]]; then
 ) > sparrow.patch
 else
     # This checkout vendors the Rust source. Preserve its upstream patch.
-    (
-        cd sparrow
-        git apply --no-index --reverse --check ../sparrow.patch
-    )
+    git apply --no-index --directory=sparrow --reverse --check sparrow.patch
 fi
 zip -q -9 Sparrow-source.zip *.py *.html.in *.sh fixtures/block-231.json junction.patch sparrow.patch Cargo.lock requirements.txt README.md SPARROW-LICENSE
 zip -q -9 Sparrow-results.zip results/*.{html,md} results/crosscheck.json results/replay.json results/tests.txt results/*/{*.csv,manifest.json,summary.json,*.svg,*.png} results/standard/set*/*/{result,metrics,verified}.json
