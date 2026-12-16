@@ -1,69 +1,72 @@
-# Phân công nhóm 5 người · Sparrow IT Hackathon 2026
+# Sparrow F · Phân công 5 người thi IT Hackathon 2026
 
-Đây là kế hoạch đề xuất cho vòng cải tiến và chuẩn bị demo. Điền tên thành viên vào bảng khi chốt vai trò. Mỗi người phụ trách một phần kỹ thuật, kiểm thử phần đó và trình bày kết quả của mình.
+[Kho mã nguồn](https://github.com/hoangquan91029/Sparrow-IT-Hackathon-2026) · [Sparrow trên main](https://github.com/hoangquan91029/Sparrow-IT-Hackathon-2026/tree/main/sparrow/src) · [Mốc Rust F](https://github.com/hoangquan91029/Sparrow-IT-Hackathon-2026/commit/8b1da6518f9b286300e8c53c6ea05bb3a9cece93) · [Bản phát hành F](https://github.com/hoangquan91029/Sparrow-IT-Hackathon-2026/releases/tag/rust-scheduler-f)
 
-| Người | Họ tên | Phụ trách | Bàn giao chính |
+Cả 5 nhánh đều tách từ `main` tại `8b1da65`, cùng commit với tag `rust-scheduler-f`. Đây là Sparrow đã điều chỉnh cho bài Giác đủ bộ. Rust chạy tìm kiếm, điều phối thời gian và xếp phần dư. Python chuẩn bị dữ liệu, quản lý kho hình học, ghép phương án và kiểm tra kết quả. Mục tiêu chung là xếp nhiều bộ hoàn chỉnh hợp lệ nhất trên tấm 6.000 × 1.500 mm trong 120 giây.
+
+## Phân công và phạm vi sửa mã
+
+| Thành viên | Nhánh trên GitHub | Phụ trách | Bàn giao |
 |---|---|---|---|
-| 1 | … | Trưởng nhóm · Điều phối Python | Bản tích hợp, chính sách dừng và nhật ký quyết định |
-| 2 | … | Hình học và Sparrow Rust | Worker, thử nghiệm khởi tạo và số liệu tiến độ |
-| 3 | … | Ghép block và xếp phần dư | Thuật toán ghép, phương án xếp và ca kiểm thử |
-| 4 | … | Kiểm định và benchmark | Bảng so sánh, kiểm tra độc lập và ZIP output |
-| 5 | … | Web tracing và trình bày | Bản demo ngoại tuyến, slide và kịch bản dự phòng |
+| 1 · Trưởng nhóm | [`codex/01-rust-scheduler`](https://github.com/hoangquan91029/Sparrow-IT-Hackathon-2026/tree/codex/01-rust-scheduler) | Điều phối Rust và tích hợp | Lịch chạy, giới hạn thời gian, bản chạy thử chung |
+| 2 | [`codex/02-sparrow-gls`](https://github.com/hoangquan91029/Sparrow-IT-Hackathon-2026/tree/codex/02-sparrow-gls) | Thuật toán Sparrow | Khởi tạo, tìm kiếm cục bộ có hướng dẫn (GLS), nén khối |
+| 3 | [`codex/03-tail-packing`](https://github.com/hoangquan91029/Sparrow-IT-Hackathon-2026/tree/codex/03-tail-packing) | Ghép khối và Tail Packing | Phương án ghép, lấp khe, thử thêm một bộ |
+| 4 | [`codex/04-validation-benchmark`](https://github.com/hoangquan91029/Sparrow-IT-Hackathon-2026/tree/codex/04-validation-benchmark) | Kiểm định và benchmark | Kiểm tra từng nghiệm, bảng so sánh và ZIP |
+| 5 | [`codex/05-web-demo`](https://github.com/hoangquan91029/Sparrow-IT-Hackathon-2026/tree/codex/05-web-demo) | Web, truy vết và thuyết trình | Demo, biểu đồ WA, tài liệu trình bày |
 
-## Mốc đối chiếu
+### 1 · Điều phối và tích hợp
 
-Trên 12 tệp đã đo, B đạt 237 bộ trong 26,42 giây/tệp, D đạt 242 bộ trong 112,11 giây/tệp. D tăng trên 5 tệp, bằng trên 7 tệp. Chỉ 2 bộ được thêm sau giây 90. Mục tiêu thử nghiệm tiếp theo là giữ hoặc tăng số bộ đồng thời giảm thời gian chờ khi tìm kiếm không còn tiến triển.
+- Sửa `scheduler/src/{main,policy,run}.rs`, `run-sparrow.sh`, `test_scheduler.py`. Thống nhất cấu trúc nhật ký với người 2, 3 và 5 trước khi sửa.
+- So sánh chi phí cấp thêm vòng tìm kiếm với khả năng đạt bộ kế tiếp. Giữ mốc mềm 90 giây, trần 120 giây và khoảng dự phòng ghi kết quả. Kiểm tra trường hợp còn cải thiện sau giây 90 trên mẫu 263.
+- Bàn giao lệnh chạy từ bản sao sạch và kiểm thử khi tiến trình tìm kiếm lỗi, treo hoặc hết giờ. Nghiệm hợp lệ tốt nhất đã lưu phải còn đọc được.
 
-## Công việc và tiêu chí hoàn thành
+### 2 · Tìm và nén khối Sparrow
 
-### 1 · Trưởng nhóm và điều phối Python
+- Sửa `sparrow/src/bin/anytime.rs`, `sparrow/src/boundary.rs`, `sparrow/src/optimizer/`, `sparrow/src/sample/` và `sparrow/src/eval/`.
+- Đối chiếu khởi tạo sát biên với khởi tạo gốc trên cùng seed và số vòng GLS. Ghi chiều dài, mật độ, lần đầu có nghiệm và thay đổi sau nén. Ưu tiên mẫu 229 và 263.
+- Giao `status.json` cho người 1 và `feasible.json` cho người 3. Đưa ví dụ vào thư mục kiểm thử riêng. Xác minh nghiệm không vi phạm biên hoặc khoảng cách cắt.
 
-**Tệp chính** — `anytime.py`, `test_anytime.py`
+### 3 · Ghép khối và lấp khe
 
-- [ ] Thống nhất định dạng dữ liệu giữa bộ điều phối, worker và web. Phụ trách tích hợp các thay đổi.
-- [ ] Thử điều kiện đổi seed, cấp thêm vòng GLS và dừng sớm theo khả năng tăng số bộ. Đặc biệt kiểm tra hai tệp tăng sau giây 90 là `set_000229` và `set_000272`.
-- [ ] Kiểm thử worker treo, thoát lỗi và trả dữ liệu sai. Bàn giao nhật ký chứng minh chương trình giữ được kết quả hợp lệ và dừng trong ngân sách chung.
+- Sửa `native/lib.rs`, `native/tail.rs`, `native_geometry.py`, `schedule_geometry.py`, `adaptive_plans.py`, `tiling.py` và `test_native.py`.
+- So sánh lặp khối, đảo 180°, ghép nhiều loại khối và lấp mảnh nhỏ còn thiếu. Thử thêm một bộ trên mẫu 253 và 853. Dùng cùng các khối đầu vào để tách ảnh hưởng của bước ghép.
+- Bàn giao sơ đồ trước và sau, chiều dài đã dùng, khe nhỏ nhất và số bộ. Chỉ nhận thêm bộ khi đủ mảnh và qua kiểm định. Giữ phương án tốt nhất nếu lần thử thất bại.
 
-### 2 · Hình học và worker Rust
+### 4 · Kiểm định và đo hiệu suất
 
-**Tệp chính** — `geometry.py` phần tính đặc trưng và tạo đầu vào, `sparrow/src/boundary.rs`, `sparrow/src/bin/anytime.rs`, `sparrow/src/optimizer/separator.rs`
+- Phụ trách `geometry.py` phần kiểm định, `check_outputs.py`, `test_project.py`, `schedule_benchmark.py` và `schedule_report.py`. Thống nhất dữ liệu báo cáo với người 5.
+- Đối chiếu mã tại `8b1da65` với bản tích hợp bằng hai lượt chạy mới trên cùng 12 input, cùng CPU, seed 2026, 3 worker, 90/120 giây. Ghi mã commit, máy đo, cấu hình và thư mục kết quả riêng cho mỗi lượt. Lặp nhiều seed khi cần kết luận về chênh lệch nhỏ.
+- Script `schedule_benchmark.py` hiện so E đã lưu với F. Viết thêm lệnh đo hai bản F riêng, giữ nguyên kiểm tra mã băm của phép đo E/F cũ.
+- Kiểm tra đủ số lượng từng loại, biến đổi cứng, biên vải, khe tối thiểu 1 mm. Giao 12 JSON của từng bản, CSV theo mốc 10/30/60/90/120 giây, WA, thời gian thực và danh sách lỗi nếu có. Phân biệt kiểm tra cục bộ với chấm chính thức.
 
-- [ ] So sánh khởi tạo gốc và đặt sát biên trên cùng tệp, seed và ngân sách. Ghi chiều dài, mật độ và thời điểm có block khả thi đầu tiên.
-- [ ] Kiểm tra đếm vòng GLS, chuyển từ khám phá sang nén và khởi tạo từ lời giải đã lưu.
-- [ ] Bàn giao cho người 1 và 3 một cặp `status.json` và `feasible.json` có thể đọc lại, kèm bảng so sánh hai cách khởi tạo.
+### 5 · Web, truy vết và thuyết trình
 
-### 3 · Ghép block và xếp phần dư
+- Phụ trách `schedule_dashboard.html.in`, `tracing/check_schedule.py` và `web-trace/`. Nếu bổ sung màn hình chạy trực tiếp, đặt mã mới trong thư mục riêng và gọi `run-sparrow.sh` theo giao diện của người 1.
+- Hiển thị tấm vải đúng tỷ lệ, gốc trái dưới, số bộ, cận diện tích, độ chênh và đồ thị WA theo giây. Ghi rõ lượt chạy trực tiếp và chế độ phát lại. Cận diện tích chưa bảo đảm khả thi về hình học.
+- Đối chiếu 12 mẫu với JSON người 4 xác nhận. Demo mẫu 853, chuẩn bị bản phát lại ngoại tuyến và slide giải thích cách xếp. Khi chạy trực tiếp, xuất `result.json` và `WA-time.png`.
 
-**Tệp chính** — `adaptive_plans.py`. Dùng `tiling.py` làm đối chứng.
+## Bắt đầu làm việc
 
-- [ ] Thử lặp thẳng, xoay 180°, ghép block khác kích thước và giảm số bản sao để xếp phần dư.
-- [ ] Phân tích ít nhất một tệp D chưa vượt B, chẳng hạn `set_000222`. Ghi bước lặp giữa các block, chiều dài đã dùng, phần dư và số bộ hoàn chỉnh.
-- [ ] Bàn giao phương án trước và sau, kèm kiểm thử khe hở tại chỗ nối. Nếu không tăng bộ, ghi rõ kết quả và nguyên nhân quan sát được.
+Ví dụ dưới đây dành cho người 2. Các thành viên khác dùng đúng tên nhánh trong bảng. Nếu đã có bản sao sạch, bắt đầu từ lệnh `git fetch`.
 
-### 4 · Kiểm định độc lập và benchmark
+```bash
+git clone https://github.com/hoangquan91029/Sparrow-IT-Hackathon-2026.git
+cd Sparrow-IT-Hackathon-2026
+git fetch origin
+git switch codex/02-sparrow-gls
+bash setup.sh
+source env.sh
+out=$(mktemp -d)
+bash run-sparrow.sh data/train/set_000853.json "$out/run" --workers 3 --seed 2026 --soft 90 --hard 120
+python3 geometry.py data/train/set_000853.json "$out/run/result.json"
+```
 
-**Tệp chính** — `geometry.py` phần `validate`, `check_outputs.py`, `any_bench.py`, `anytime_report.py`, `deliver_anytime.py`
+Sau khi kiểm tra, mỗi người chỉ thêm những tệp mình sửa vào commit rồi dùng `git push -u origin HEAD`. Ghi rõ thay đổi, lệnh kiểm tra, số liệu trước và sau, hạn chế còn lại trong pull request (PR).
 
-- [ ] Giữ nguyên ràng buộc hình học. Kiểm tra đủ mảnh từng bộ, biến đổi cứng, biên vải và khoảng cách tối thiểu 1 mm.
-- [ ] Chạy lại các cấu hình bị thay đổi trên đúng 12 tệp, cùng seed và nhóm CPU, lưu riêng từng lượt. Báo cáo số bộ, tỉ lệ dùng vải, thời gian trung bình, P95, tối đa, CPU và lợi ích sau 30/60/90 giây.
-- [ ] Đối chiếu từng tệp với bản đã lưu. Bàn giao CSV, báo cáo lỗi, ZIP kết quả và xác nhận mã băm. Phân biệt số đo trên mẫu 12 tệp với kết quả toàn bộ 1.000 tệp.
+## Quy trình tích hợp đề xuất
 
-### 5 · Web tracing và trình bày
+1. Người 1 chốt giao diện dữ liệu. Người 4 đo bản gốc từ tag `rust-scheduler-f`. Người 5 có thể bắt đầu với [dữ liệu phát lại](results/rust-scheduler/).
+2. Người 2–5 tạo PR vào `codex/01-rust-scheduler`. Người 1 kiểm tra và tích hợp lần lượt, tránh đưa kết quả đo cũ vào thư mục chạy mới.
+3. Người 4 kiểm tra lại bản tích hợp. Người 5 đối chiếu web với JSON. Người 1 mở một PR từ `codex/01-rust-scheduler` vào `main` kèm báo cáo và hướng dẫn chạy. Chỉ hợp nhất sau khi nhóm duyệt.
 
-**Tệp chính** — `web-trace/anytime.*`, `tracing/anytime_data.py`, `tracing/check_anytime.py`, `anytime_dashboard.html.in`
-
-- [ ] Dùng dữ liệu đã có để dựng demo ngay, sau đó cập nhật bằng output người 4 đã kiểm tra.
-- [ ] Phát lại `set_000272` để chỉ ra thời điểm tăng từ 14 lên 15 bộ ở giây 93,31 trong lần đo hiện tại. Đối chiếu với `set_000222`, nơi B và D cùng đạt 9 bộ.
-- [ ] Bàn giao web chạy ngoại tuyến, ảnh dự phòng và slide. Xác nhận số bộ trên web khớp JSON, kiểm tra tua thời gian và đổi cấu hình.
-
-## Thứ tự phối hợp
-
-1. **Khởi động** — Người 1 chốt định dạng dữ liệu. Người 4 lưu mốc đối chiếu. Người 2, 3 và 5 dùng bản ghi có sẵn để làm song song.
-2. **Tích hợp** — Người 2 giao block cho người 3. Người 1 ghép worker với thuật toán xếp, chuyển kết quả sang người 4 kiểm tra. Người 5 đối chiếu nhật ký với sơ đồ.
-3. **Chốt bản demo** — Người 4 xác nhận output và số liệu. Người 5 cập nhật web và slide. Người 1 kiểm tra gói cuối và giữ bản có thể quay lại.
-
-## Thứ tự thuyết trình đề xuất
-
-Người 1 giới thiệu mục tiêu và giới hạn 120 giây → người 2 giải thích cách tạo block → người 3 minh họa cách ghép đủ bộ → người 4 trình bày số liệu và chi phí thời gian → người 5 chạy demo và tổng kết.
-
-[Bảng benchmark](results/anytime/benchmark.html) · [Dữ liệu từng tệp](results/anytime/pairs.csv) · [Web tracing](web-trace/anytime.html)
+Khi trình bày, người 1 nói về mục tiêu và thời gian, người 2 mô tả Sparrow, người 3 minh họa ghép khối, người 4 giải thích số liệu và người 5 chạy demo.
