@@ -9,8 +9,10 @@ import unittest
 from pathlib import Path
 
 from geometry import validate
+from schedule_geometry import Geometry
 from rust_benchmark import read
 from schedule_benchmark import BINARY
+from tiling import Tile
 
 ROOT = Path(__file__).resolve().parent
 SOURCE = ROOT / "data/train/set_000870.json"
@@ -22,6 +24,75 @@ class ScheduleTests(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.path = Path(tmp.name)
         self.out = self.path / "out"
+
+    def substitution_case(self, length, order, expired=False):
+        self.out.mkdir()
+        source = self.path / "input.json"
+        piece = dict(id="p", quantity=1, vertices=[[0, 0], [10, 0], [10, 10], [0, 10]])
+        source.write_text(json.dumps(dict(L=length, W=11, pieces=[piece])))
+        geom = Geometry(source, self.out)
+        geom.updates = []
+        for k in order:
+            job = self.out / f"job-{k}"
+            job.mkdir()
+            spacing = 11.4 if k == 2 else 11.1
+            items = [
+                dict(item_id=0, transformation=dict(rotation=0, translation=[i * spacing, 0]))
+                for i in range(k)
+            ]
+            record = dict(seq=1, solution=dict(layout=dict(placed_items=items)))
+            (job / "feasible.json").write_text(json.dumps(record))
+            deadline = 0 if expired else time.monotonic() + 2
+            geom.handle(dict(op="receive", id=k, k=k, core=False, deadline=deadline))
+        saved = validate(geom.data, read(self.out / "result.json"))
+        self.assertEqual(saved["n"], geom.score["n"])
+        return geom
+
+    def test_substitute_late_double(self):
+        geom = self.substitution_case(78, [3, 2])
+        self.assertEqual([tile.k for tile, _ in geom.plan], [3, 2, 2])
+        self.assertEqual(geom.updates[-1]["reason"], "substitute-3-to-2-2")
+        for n in (6, 7):
+            self.assertEqual(validate(geom.data, read(self.out / f"best-{n}.json"))["n"], n)
+
+    def test_substitute_late_triple(self):
+        geom = self.substitution_case(78, [2, 3])
+        self.assertEqual(geom.score["n"], 7)
+        self.assertEqual(geom.updates[-1]["reason"], "substitute-3-to-2-2")
+
+    def test_substitution_does_not_fit(self):
+        geom = self.substitution_case(77, [3, 2])
+        self.assertEqual([tile.k for tile, _ in geom.plan], [3, 3])
+        self.assertFalse((self.out / "best-7.json").exists())
+
+    def test_substitution_retry_after_timeout(self):
+        geom = self.substitution_case(78, [3, 2], expired=True)
+        self.assertEqual(geom.score["n"], 6)
+        geom.handle(dict(op="mixed", deadline=time.monotonic() + 2))
+        self.assertEqual(geom.score["n"], 7)
+        self.assertIn("substitute-3-to-2-2", [u["reason"] for u in geom.updates])
+
+    def test_final_substitution_rejects_collision(self):
+        geom = self.substitution_case(78, [3, 2], expired=True)
+        original = (self.out / "result.json").read_bytes()
+        step = geom.archive.step
+        geom.archive.step = lambda first, second: 0.0
+        geom.handle(dict(op="substitute", deadline=time.monotonic() + 2))
+        self.assertEqual((self.out / "result.json").read_bytes(), original)
+        geom.archive.step = step
+        geom.handle(dict(op="substitute", deadline=time.monotonic() + 2))
+        self.assertEqual(geom.score["n"], 7)
+
+    def test_substitution_without_prefix(self):
+        geom = self.substitution_case(44, [3])
+        triple = geom.plan[0][0]
+        double = Tile(2, triple.rows[:2])
+        geom.archive.offer(double, {}, 2)
+        suffixes = geom.archive.substitute_last_block(geom.plan, time.monotonic() + 2)
+        self.assertEqual(len(suffixes), 4)
+        self.assertTrue(all(pair[0][1] == 0 for pair in suffixes))
+        geom.handle(dict(op="substitute", deadline=time.monotonic() + 2))
+        self.assertEqual(geom.score["n"], 4)
 
     def launch(self, *args, source=SOURCE, check=True):
         return subprocess.run(

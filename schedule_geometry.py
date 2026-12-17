@@ -55,7 +55,7 @@ class Geometry:
         self.length = d["L"]
         self.plan = []
 
-    def consider(self, plan, why):
+    def consider(self, plan, why, *, deadline=None):
         length = span(plan)
         n = sum(t.k for t, _ in plan)
         if n < self.score["n"] or (
@@ -66,6 +66,8 @@ class Geometry:
         score = validate(self.data, out)
         if score["n"] != n:
             raise ValueError("incomplete plan")
+        if deadline is not None and monotonic() >= deadline:
+            return
         gain = n > self.score["n"]
         path = self.out / "result.json"
         save(path, out)
@@ -84,6 +86,21 @@ class Geometry:
                 "stamp": monotonic(),
             }
         )
+
+    def try_substitution(self, deadline):
+        if self.score["n"] >= self.archive.upper:
+            return
+        for suffix in self.archive.substitute_last_block(self.plan, deadline):
+            if monotonic() >= deadline:
+                return
+            try:
+                self.consider(
+                    self.plan[:-1] + suffix, "substitute-3-to-2-2", deadline=deadline
+                )
+            except ValueError:
+                # A rejected geometric fit leaves the validated checkpoint intact.
+                continue
+            return
 
     def prepare(self, req):
         folder = self.out / f"job-{req['id']}"
@@ -132,6 +149,8 @@ class Geometry:
             self.archive.repeat(entry), key=lambda x: (-x[0], span(x[1]))
         ):
             self.consider(plan, "repeat")
+        if k == 3 or (k == 2 and admitted):
+            self.try_substitution(req["deadline"])
         return {
             "seq": record["seq"],
             "pitch": entry.eff * k,
@@ -147,7 +166,12 @@ class Geometry:
             return self.prepare(r)
         if op == "receive":
             return self.receive(r)
+        if op == "substitute":
+            self.try_substitution(r["deadline"])
+            return {}
         if op == "mixed":
+            # Retry before DP if the shorter receive budget expired.
+            self.try_substitution(r["deadline"])
             for _, plan in self.archive.mixed(self.score["n"], r["deadline"]):
                 self.consider(plan, "mixed")
             return {"states": self.archive.checked}
