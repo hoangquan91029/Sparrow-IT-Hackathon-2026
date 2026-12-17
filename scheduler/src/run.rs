@@ -455,6 +455,10 @@ impl Scheduler {
                 self.kill(i)?;
             }
         }
+        // A final worker checkpoint may have arrived after the last mixed pass.
+        if self.dirty && self.best < self.upper && self.left() > 0.09 {
+            self.geometry(json!({"op":"substitute","deadline":clock()+self.left().min(0.18)}))?;
+        }
         self.event("finish", reason, None, json!({}))?;
         let mut reply = self.service.call(json!({"op":"finish"}))?;
         ensure!(

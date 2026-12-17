@@ -63,6 +63,28 @@ class Archive:
                 plan.append((nxt, off))
             yield len(plan) * a.k, plan
 
+    def substitute_last_block(self, plan, deadline):
+        """Replace the final three-set tile with two copies of a two-set tile."""
+        if not plan or plan[-1][0].k != 3:
+            return []
+        candidates = []
+        for entry in self.entries.get(2, []):
+            orientations = (entry.tile, entry.reverse)
+            for first in orientations:
+                if time.monotonic() >= deadline:
+                    return []
+                start = 0.0
+                if len(plan) > 1:
+                    prev, offset = plan[-2]
+                    start = offset + self.step(prev, first)
+                for second in orientations:
+                    if time.monotonic() >= deadline:
+                        return []
+                    next_start = start + self.step(first, second)
+                    if next_start + second.width <= self.d["L"]:
+                        candidates.append([(first, start), (second, next_start)])
+        return sorted(candidates, key=span)
+
     def mixed(self, best, deadline):
         """For each (set count,last oriented tile), keep only the leftmost end.
         The half-span penetration cap in tiling.pitch separates non-neighbours.
