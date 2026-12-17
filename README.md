@@ -2,6 +2,17 @@
 
 [Phân công nhóm 5 người](PHAN-CONG-SPARROW-5-NGUOI.md) · [Tài liệu đề thi](tai-lieu/) · [Benchmark A–D](results/anytime/benchmark.md) · [Tải output D](results/anytime/Output-D.zip)
 
+## FT · Đa luồng với scheduler linh hoạt
+
+[Hướng dẫn cài đặt và chạy FT](f_threads/README.md) · [Benchmark 63 mẫu](results/ft-63/README.md)
+
+```bash
+bash setup.sh
+bash f_threads/build.sh
+./run-f-threads.sh data/train/set_000359.json work/demo-ft-359 --workers 3 --seed 2026 --soft 90 --hard 120
+```
+
+
 ## Bản F · Điều phối bằng Rust
 
 [Tải bản F và các tệp benchmark trên GitHub Releases](https://github.com/hoangquan91029/Sparrow-IT-Hackathon-2026/releases/tag/rust-scheduler-f)
