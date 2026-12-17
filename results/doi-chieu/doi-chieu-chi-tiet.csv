@@ -1,0 +1,205 @@
+﻿Nguồn số của team,Bản,Tệp,Chỉ số,Số của team,Số chấm lại độc lập,Kết quả
+results/rust-scheduler/comparison.csv,E,set_000870,Số bộ,33,33,Khớp
+results/rust-scheduler/comparison.csv,E,set_000870,Vải thừa (mm²),1400921.8104840005,1400921.81,Khớp
+results/rust-scheduler/comparison.csv,E,set_000870,Tỉ lệ dùng vải,0.8443420210573332,0.8443420211,Khớp
+results/rust-scheduler/comparison.csv,E,set_000870,Khe nhỏ nhất (mm),1.0249999999996362,1.025,Khớp
+results/rust-scheduler/comparison.csv,F,set_000870,Số bộ,33,33,Khớp
+results/rust-scheduler/comparison.csv,F,set_000870,Vải thừa (mm²),1400921.8104840005,1400921.81,Khớp
+results/rust-scheduler/comparison.csv,F,set_000870,Tỉ lệ dùng vải,0.8443420210573332,0.8443420211,Khớp
+results/rust-scheduler/comparison.csv,F,set_000870,Khe nhỏ nhất (mm),1.0249999999996362,1.025,Khớp
+results/rust-scheduler/comparison.csv,E,set_000272,Số bộ,15,15,Khớp
+results/rust-scheduler/comparison.csv,E,set_000272,Vải thừa (mm²),1745001.7070700005,1745001.707,Khớp
+results/rust-scheduler/comparison.csv,E,set_000272,Tỉ lệ dùng vải,0.8061109214366666,0.8061109214,Khớp
+results/rust-scheduler/comparison.csv,E,set_000272,Khe nhỏ nhất (mm),1.0671197859562418,1.067119786,Khớp
+results/rust-scheduler/comparison.csv,F,set_000272,Số bộ,15,15,Khớp
+results/rust-scheduler/comparison.csv,F,set_000272,Vải thừa (mm²),1745001.7070700005,1745001.707,Khớp
+results/rust-scheduler/comparison.csv,F,set_000272,Tỉ lệ dùng vải,0.8061109214366666,0.8061109214,Khớp
+results/rust-scheduler/comparison.csv,F,set_000272,Khe nhỏ nhất (mm),1.025607925304655,1.025607925,Khớp
+results/rust-scheduler/comparison.csv,E,set_000831,Số bộ,20,20,Khớp
+results/rust-scheduler/comparison.csv,E,set_000831,Vải thừa (mm²),1929291.91854,1929291.919,Khớp
+results/rust-scheduler/comparison.csv,E,set_000831,Tỉ lệ dùng vải,0.7856342312733333,0.7856342313,Khớp
+results/rust-scheduler/comparison.csv,E,set_000831,Khe nhỏ nhất (mm),1.0251573088946535,1.025157309,Khớp
+results/rust-scheduler/comparison.csv,F,set_000831,Số bộ,20,20,Khớp
+results/rust-scheduler/comparison.csv,F,set_000831,Vải thừa (mm²),1929291.91854,1929291.919,Khớp
+results/rust-scheduler/comparison.csv,F,set_000831,Tỉ lệ dùng vải,0.7856342312733333,0.7856342313,Khớp
+results/rust-scheduler/comparison.csv,F,set_000831,Khe nhỏ nhất (mm),1.028391283698762,1.028391284,Khớp
+results/rust-scheduler/comparison.csv,E,set_000853,Số bộ,33,33,Khớp
+results/rust-scheduler/comparison.csv,E,set_000853,Vải thừa (mm²),1850607.1868054988,1850607.187,Khớp
+results/rust-scheduler/comparison.csv,E,set_000853,Tỉ lệ dùng vải,0.7943769792438334,0.7943769792,Khớp
+results/rust-scheduler/comparison.csv,E,set_000853,Khe nhỏ nhất (mm),1.0275687566313536,1.027568757,Khớp
+results/rust-scheduler/comparison.csv,F,set_000853,Số bộ,34,34,Khớp
+results/rust-scheduler/comparison.csv,F,set_000853,Vải thừa (mm²),1633958.9197389986,1633958.92,Khớp
+results/rust-scheduler/comparison.csv,F,set_000853,Tỉ lệ dùng vải,0.8184490089178891,0.8184490089,Khớp
+results/rust-scheduler/comparison.csv,F,set_000853,Khe nhỏ nhất (mm),1.0249999999996362,1.025,Khớp
+results/rust-scheduler/comparison.csv,E,set_000229,Số bộ,28,28,Khớp
+results/rust-scheduler/comparison.csv,E,set_000229,Vải thừa (mm²),1427635.1646780018,1427635.165,Khớp
+results/rust-scheduler/comparison.csv,E,set_000229,Tỉ lệ dùng vải,0.8413738705913332,0.8413738706,Khớp
+results/rust-scheduler/comparison.csv,E,set_000229,Khe nhỏ nhất (mm),1.0267099193902203,1.026709919,Khớp
+results/rust-scheduler/comparison.csv,F,set_000229,Số bộ,28,28,Khớp
+results/rust-scheduler/comparison.csv,F,set_000229,Vải thừa (mm²),1427635.1646780018,1427635.165,Khớp
+results/rust-scheduler/comparison.csv,F,set_000229,Tỉ lệ dùng vải,0.8413738705913332,0.8413738706,Khớp
+results/rust-scheduler/comparison.csv,F,set_000229,Khe nhỏ nhất (mm),1.0302269688610712,1.030226969,Khớp
+results/rust-scheduler/comparison.csv,E,set_000263,Số bộ,23,23,Khớp
+results/rust-scheduler/comparison.csv,E,set_000263,Vải thừa (mm²),1498878.9506690018,1498878.951,Khớp
+results/rust-scheduler/comparison.csv,E,set_000263,Tỉ lệ dùng vải,0.8334578943701109,0.8334578944,Khớp
+results/rust-scheduler/comparison.csv,E,set_000263,Khe nhỏ nhất (mm),1.025156367997807,1.025156368,Khớp
+results/rust-scheduler/comparison.csv,F,set_000263,Số bộ,23,23,Khớp
+results/rust-scheduler/comparison.csv,F,set_000263,Vải thừa (mm²),1498878.9506690018,1498878.951,Khớp
+results/rust-scheduler/comparison.csv,F,set_000263,Tỉ lệ dùng vải,0.8334578943701109,0.8334578944,Khớp
+results/rust-scheduler/comparison.csv,F,set_000263,Khe nhỏ nhất (mm),1.0282392544044199,1.028239254,Khớp
+results/rust-scheduler/comparison.csv,E,set_000253,Số bộ,22,22,Khớp
+results/rust-scheduler/comparison.csv,E,set_000253,Vải thừa (mm²),2138059.962222999,2138059.962,Khớp
+results/rust-scheduler/comparison.csv,E,set_000253,Tỉ lệ dùng vải,0.7624377819752224,0.762437782,Khớp
+results/rust-scheduler/comparison.csv,E,set_000253,Khe nhỏ nhất (mm),1.0306316654173626,1.030631665,Khớp
+results/rust-scheduler/comparison.csv,F,set_000253,Số bộ,23,23,Khớp
+results/rust-scheduler/comparison.csv,F,set_000253,Vải thừa (mm²),1826153.5968694985,1826153.597,Khớp
+results/rust-scheduler/comparison.csv,F,set_000253,Tỉ lệ dùng vải,0.797094044792278,0.7970940448,Khớp
+results/rust-scheduler/comparison.csv,F,set_000253,Khe nhỏ nhất (mm),1.0320775252155037,1.032077525,Khớp
+results/rust-scheduler/comparison.csv,E,set_000359,Số bộ,17,17,Khớp
+results/rust-scheduler/comparison.csv,E,set_000359,Vải thừa (mm²),2184172.829294501,2184172.829,Khớp
+results/rust-scheduler/comparison.csv,E,set_000359,Tỉ lệ dùng vải,0.7573141300783888,0.7573141301,Khớp
+results/rust-scheduler/comparison.csv,E,set_000359,Khe nhỏ nhất (mm),1.0286287617931587,1.028628762,Khớp
+results/rust-scheduler/comparison.csv,F,set_000359,Số bộ,17,17,Khớp
+results/rust-scheduler/comparison.csv,F,set_000359,Vải thừa (mm²),2184172.829294501,2184172.829,Khớp
+results/rust-scheduler/comparison.csv,F,set_000359,Tỉ lệ dùng vải,0.7573141300783888,0.7573141301,Khớp
+results/rust-scheduler/comparison.csv,F,set_000359,Khe nhỏ nhất (mm),1.0249999999996364,1.025,Khớp
+results/rust-scheduler/comparison.csv,E,set_000794,Số bộ,14,14,Khớp
+results/rust-scheduler/comparison.csv,E,set_000794,Vải thừa (mm²),1615206.7832969995,1615206.783,Khớp
+results/rust-scheduler/comparison.csv,E,set_000794,Tỉ lệ dùng vải,0.8205325796336668,0.8205325796,Khớp
+results/rust-scheduler/comparison.csv,E,set_000794,Khe nhỏ nhất (mm),1.0251055276167693,1.025105528,Khớp
+results/rust-scheduler/comparison.csv,F,set_000794,Số bộ,14,14,Khớp
+results/rust-scheduler/comparison.csv,F,set_000794,Vải thừa (mm²),1615206.7832969995,1615206.783,Khớp
+results/rust-scheduler/comparison.csv,F,set_000794,Tỉ lệ dùng vải,0.8205325796336668,0.8205325796,Khớp
+results/rust-scheduler/comparison.csv,F,set_000794,Khe nhỏ nhất (mm),1.0249999999996362,1.025,Khớp
+results/rust-scheduler/comparison.csv,E,set_000242,Số bộ,10,10,Khớp
+results/rust-scheduler/comparison.csv,E,set_000242,Vải thừa (mm²),1808371.5269600004,1808371.527,Khớp
+results/rust-scheduler/comparison.csv,E,set_000242,Tỉ lệ dùng vải,0.7990698303377778,0.7990698303,Khớp
+results/rust-scheduler/comparison.csv,E,set_000242,Khe nhỏ nhất (mm),1.0379269936588758,1.037926994,Khớp
+results/rust-scheduler/comparison.csv,F,set_000242,Số bộ,10,10,Khớp
+results/rust-scheduler/comparison.csv,F,set_000242,Vải thừa (mm²),1808371.5269600004,1808371.527,Khớp
+results/rust-scheduler/comparison.csv,F,set_000242,Tỉ lệ dùng vải,0.7990698303377778,0.7990698303,Khớp
+results/rust-scheduler/comparison.csv,F,set_000242,Khe nhỏ nhất (mm),1.028637524462535,1.028637524,Khớp
+results/rust-scheduler/comparison.csv,E,set_000618,Số bộ,18,18,Khớp
+results/rust-scheduler/comparison.csv,E,set_000618,Vải thừa (mm²),1878964.6983750006,1878964.698,Khớp
+results/rust-scheduler/comparison.csv,E,set_000618,Tỉ lệ dùng vải,0.791226144625,0.7912261446,Khớp
+results/rust-scheduler/comparison.csv,E,set_000618,Khe nhỏ nhất (mm),1.0335070166149547,1.033507017,Khớp
+results/rust-scheduler/comparison.csv,F,set_000618,Số bộ,18,18,Khớp
+results/rust-scheduler/comparison.csv,F,set_000618,Vải thừa (mm²),1878964.6983750006,1878964.698,Khớp
+results/rust-scheduler/comparison.csv,F,set_000618,Tỉ lệ dùng vải,0.791226144625,0.7912261446,Khớp
+results/rust-scheduler/comparison.csv,F,set_000618,Khe nhỏ nhất (mm),1.0283992679744909,1.028399268,Khớp
+results/rust-scheduler/comparison.csv,E,set_000222,Số bộ,9,9,Khớp
+results/rust-scheduler/comparison.csv,E,set_000222,Vải thừa (mm²),2399605.668904499,2399605.669,Khớp
+results/rust-scheduler/comparison.csv,E,set_000222,Tỉ lệ dùng vải,0.7333771478995001,0.7333771479,Khớp
+results/rust-scheduler/comparison.csv,E,set_000222,Khe nhỏ nhất (mm),1.0249999999996362,1.025,Khớp
+results/rust-scheduler/comparison.csv,F,set_000222,Số bộ,9,9,Khớp
+results/rust-scheduler/comparison.csv,F,set_000222,Vải thừa (mm²),2399605.668904499,2399605.669,Khớp
+results/rust-scheduler/comparison.csv,F,set_000222,Tỉ lệ dùng vải,0.7333771478995001,0.7333771479,Khớp
+results/rust-scheduler/comparison.csv,F,set_000222,Khe nhỏ nhất (mm),1.0249999999996362,1.025,Khớp
+results/rust-adaptive/comparison.csv,D,set_000870,Số bộ,32,32,Khớp
+results/rust-adaptive/comparison.csv,D,set_000870,Vải thừa (mm²),1631196.9071360007,1631196.907,Khớp
+results/rust-adaptive/comparison.csv,D,set_000870,Tỉ lệ dùng vải,0.818755899207111,0.8187558992,Khớp
+results/rust-adaptive/comparison.csv,D,set_000870,Khe nhỏ nhất (mm),1.0343865271729216,1.034386527,Khớp
+results/rust-adaptive/comparison.csv,E,set_000870,Số bộ,33,33,Khớp
+results/rust-adaptive/comparison.csv,E,set_000870,Vải thừa (mm²),1400921.8104840005,1400921.81,Khớp
+results/rust-adaptive/comparison.csv,E,set_000870,Tỉ lệ dùng vải,0.8443420210573332,0.8443420211,Khớp
+results/rust-adaptive/comparison.csv,E,set_000870,Khe nhỏ nhất (mm),1.0249999999996362,1.025,Khớp
+results/rust-adaptive/comparison.csv,D,set_000272,Số bộ,15,15,Khớp
+results/rust-adaptive/comparison.csv,D,set_000272,Vải thừa (mm²),1745001.7070700005,1745001.707,Khớp
+results/rust-adaptive/comparison.csv,D,set_000272,Tỉ lệ dùng vải,0.8061109214366666,0.8061109214,Khớp
+results/rust-adaptive/comparison.csv,D,set_000272,Khe nhỏ nhất (mm),1.0261482293839637,1.026148229,Khớp
+results/rust-adaptive/comparison.csv,E,set_000272,Số bộ,15,15,Khớp
+results/rust-adaptive/comparison.csv,E,set_000272,Vải thừa (mm²),1745001.7070700005,1745001.707,Khớp
+results/rust-adaptive/comparison.csv,E,set_000272,Tỉ lệ dùng vải,0.8061109214366666,0.8061109214,Khớp
+results/rust-adaptive/comparison.csv,E,set_000272,Khe nhỏ nhất (mm),1.0671197859562418,1.067119786,Khớp
+results/rust-adaptive/comparison.csv,D,set_000831,Số bộ,20,20,Khớp
+results/rust-adaptive/comparison.csv,D,set_000831,Vải thừa (mm²),1929291.91854,1929291.919,Khớp
+results/rust-adaptive/comparison.csv,D,set_000831,Tỉ lệ dùng vải,0.7856342312733333,0.7856342313,Khớp
+results/rust-adaptive/comparison.csv,D,set_000831,Khe nhỏ nhất (mm),1.0383505093577068,1.038350509,Khớp
+results/rust-adaptive/comparison.csv,E,set_000831,Số bộ,20,20,Khớp
+results/rust-adaptive/comparison.csv,E,set_000831,Vải thừa (mm²),1929291.91854,1929291.919,Khớp
+results/rust-adaptive/comparison.csv,E,set_000831,Tỉ lệ dùng vải,0.7856342312733333,0.7856342313,Khớp
+results/rust-adaptive/comparison.csv,E,set_000831,Khe nhỏ nhất (mm),1.0251573088946535,1.025157309,Khớp
+results/rust-adaptive/comparison.csv,D,set_000853,Số bộ,33,33,Khớp
+results/rust-adaptive/comparison.csv,D,set_000853,Vải thừa (mm²),1850607.1868054988,1850607.187,Khớp
+results/rust-adaptive/comparison.csv,D,set_000853,Tỉ lệ dùng vải,0.7943769792438334,0.7943769792,Khớp
+results/rust-adaptive/comparison.csv,D,set_000853,Khe nhỏ nhất (mm),1.0294964289846575,1.029496429,Khớp
+results/rust-adaptive/comparison.csv,E,set_000853,Số bộ,33,33,Khớp
+results/rust-adaptive/comparison.csv,E,set_000853,Vải thừa (mm²),1850607.1868054988,1850607.187,Khớp
+results/rust-adaptive/comparison.csv,E,set_000853,Tỉ lệ dùng vải,0.7943769792438334,0.7943769792,Khớp
+results/rust-adaptive/comparison.csv,E,set_000853,Khe nhỏ nhất (mm),1.0275687566313536,1.027568757,Khớp
+results/rust-adaptive/comparison.csv,D,set_000229,Số bộ,28,28,Khớp
+results/rust-adaptive/comparison.csv,D,set_000229,Vải thừa (mm²),1427635.1646780018,1427635.165,Khớp
+results/rust-adaptive/comparison.csv,D,set_000229,Tỉ lệ dùng vải,0.8413738705913332,0.8413738706,Khớp
+results/rust-adaptive/comparison.csv,D,set_000229,Khe nhỏ nhất (mm),1.025013274416364,1.025013274,Khớp
+results/rust-adaptive/comparison.csv,E,set_000229,Số bộ,28,28,Khớp
+results/rust-adaptive/comparison.csv,E,set_000229,Vải thừa (mm²),1427635.1646780018,1427635.165,Khớp
+results/rust-adaptive/comparison.csv,E,set_000229,Tỉ lệ dùng vải,0.8413738705913332,0.8413738706,Khớp
+results/rust-adaptive/comparison.csv,E,set_000229,Khe nhỏ nhất (mm),1.0267099193902203,1.026709919,Khớp
+results/rust-adaptive/comparison.csv,D,set_000263,Số bộ,23,23,Khớp
+results/rust-adaptive/comparison.csv,D,set_000263,Vải thừa (mm²),1498878.9506690018,1498878.951,Khớp
+results/rust-adaptive/comparison.csv,D,set_000263,Tỉ lệ dùng vải,0.8334578943701109,0.8334578944,Khớp
+results/rust-adaptive/comparison.csv,D,set_000263,Khe nhỏ nhất (mm),1.0272135561632465,1.027213556,Khớp
+results/rust-adaptive/comparison.csv,E,set_000263,Số bộ,23,23,Khớp
+results/rust-adaptive/comparison.csv,E,set_000263,Vải thừa (mm²),1498878.9506690018,1498878.951,Khớp
+results/rust-adaptive/comparison.csv,E,set_000263,Tỉ lệ dùng vải,0.8334578943701109,0.8334578944,Khớp
+results/rust-adaptive/comparison.csv,E,set_000263,Khe nhỏ nhất (mm),1.025156367997807,1.025156368,Khớp
+results/rust-adaptive/comparison.csv,D,set_000253,Số bộ,23,23,Khớp
+results/rust-adaptive/comparison.csv,D,set_000253,Vải thừa (mm²),1826153.5968694985,1826153.597,Khớp
+results/rust-adaptive/comparison.csv,D,set_000253,Tỉ lệ dùng vải,0.797094044792278,0.7970940448,Khớp
+results/rust-adaptive/comparison.csv,D,set_000253,Khe nhỏ nhất (mm),1.029945071559266,1.029945072,Khớp
+results/rust-adaptive/comparison.csv,E,set_000253,Số bộ,22,22,Khớp
+results/rust-adaptive/comparison.csv,E,set_000253,Vải thừa (mm²),2138059.962222999,2138059.962,Khớp
+results/rust-adaptive/comparison.csv,E,set_000253,Tỉ lệ dùng vải,0.7624377819752224,0.762437782,Khớp
+results/rust-adaptive/comparison.csv,E,set_000253,Khe nhỏ nhất (mm),1.0306316654173626,1.030631665,Khớp
+results/rust-adaptive/comparison.csv,D,set_000359,Số bộ,17,17,Khớp
+results/rust-adaptive/comparison.csv,D,set_000359,Vải thừa (mm²),2184172.829294501,2184172.829,Khớp
+results/rust-adaptive/comparison.csv,D,set_000359,Tỉ lệ dùng vải,0.7573141300783888,0.7573141301,Khớp
+results/rust-adaptive/comparison.csv,D,set_000359,Khe nhỏ nhất (mm),1.0259065026452034,1.025906503,Khớp
+results/rust-adaptive/comparison.csv,E,set_000359,Số bộ,17,17,Khớp
+results/rust-adaptive/comparison.csv,E,set_000359,Vải thừa (mm²),2184172.829294501,2184172.829,Khớp
+results/rust-adaptive/comparison.csv,E,set_000359,Tỉ lệ dùng vải,0.7573141300783888,0.7573141301,Khớp
+results/rust-adaptive/comparison.csv,E,set_000359,Khe nhỏ nhất (mm),1.0286287617931587,1.028628762,Khớp
+results/rust-adaptive/comparison.csv,D,set_000794,Số bộ,14,14,Khớp
+results/rust-adaptive/comparison.csv,D,set_000794,Vải thừa (mm²),1615206.7832969995,1615206.783,Khớp
+results/rust-adaptive/comparison.csv,D,set_000794,Tỉ lệ dùng vải,0.8205325796336668,0.8205325796,Khớp
+results/rust-adaptive/comparison.csv,D,set_000794,Khe nhỏ nhất (mm),1.0306880105283953,1.030688011,Khớp
+results/rust-adaptive/comparison.csv,E,set_000794,Số bộ,14,14,Khớp
+results/rust-adaptive/comparison.csv,E,set_000794,Vải thừa (mm²),1615206.7832969995,1615206.783,Khớp
+results/rust-adaptive/comparison.csv,E,set_000794,Tỉ lệ dùng vải,0.8205325796336668,0.8205325796,Khớp
+results/rust-adaptive/comparison.csv,E,set_000794,Khe nhỏ nhất (mm),1.0251055276167693,1.025105528,Khớp
+results/rust-adaptive/comparison.csv,D,set_000242,Số bộ,10,10,Khớp
+results/rust-adaptive/comparison.csv,D,set_000242,Vải thừa (mm²),1808371.5269600004,1808371.527,Khớp
+results/rust-adaptive/comparison.csv,D,set_000242,Tỉ lệ dùng vải,0.7990698303377778,0.7990698303,Khớp
+results/rust-adaptive/comparison.csv,D,set_000242,Khe nhỏ nhất (mm),1.0250030990066192,1.025003099,Khớp
+results/rust-adaptive/comparison.csv,E,set_000242,Số bộ,10,10,Khớp
+results/rust-adaptive/comparison.csv,E,set_000242,Vải thừa (mm²),1808371.5269600004,1808371.527,Khớp
+results/rust-adaptive/comparison.csv,E,set_000242,Tỉ lệ dùng vải,0.7990698303377778,0.7990698303,Khớp
+results/rust-adaptive/comparison.csv,E,set_000242,Khe nhỏ nhất (mm),1.0379269936588758,1.037926994,Khớp
+results/rust-adaptive/comparison.csv,D,set_000618,Số bộ,18,18,Khớp
+results/rust-adaptive/comparison.csv,D,set_000618,Vải thừa (mm²),1878964.6983750006,1878964.698,Khớp
+results/rust-adaptive/comparison.csv,D,set_000618,Tỉ lệ dùng vải,0.791226144625,0.7912261446,Khớp
+results/rust-adaptive/comparison.csv,D,set_000618,Khe nhỏ nhất (mm),1.0310202029384794,1.031020203,Khớp
+results/rust-adaptive/comparison.csv,E,set_000618,Số bộ,18,18,Khớp
+results/rust-adaptive/comparison.csv,E,set_000618,Vải thừa (mm²),1878964.6983750006,1878964.698,Khớp
+results/rust-adaptive/comparison.csv,E,set_000618,Tỉ lệ dùng vải,0.791226144625,0.7912261446,Khớp
+results/rust-adaptive/comparison.csv,E,set_000618,Khe nhỏ nhất (mm),1.0335070166149547,1.033507017,Khớp
+results/rust-adaptive/comparison.csv,D,set_000222,Số bộ,9,9,Khớp
+results/rust-adaptive/comparison.csv,D,set_000222,Vải thừa (mm²),2399605.668904499,2399605.669,Khớp
+results/rust-adaptive/comparison.csv,D,set_000222,Tỉ lệ dùng vải,0.7333771478995001,0.7333771479,Khớp
+results/rust-adaptive/comparison.csv,D,set_000222,Khe nhỏ nhất (mm),1.0384360548125244,1.038436055,Khớp
+results/rust-adaptive/comparison.csv,E,set_000222,Số bộ,9,9,Khớp
+results/rust-adaptive/comparison.csv,E,set_000222,Vải thừa (mm²),2399605.668904499,2399605.669,Khớp
+results/rust-adaptive/comparison.csv,E,set_000222,Tỉ lệ dùng vải,0.7333771478995001,0.7333771479,Khớp
+results/rust-adaptive/comparison.csv,E,set_000222,Khe nhỏ nhất (mm),1.0249999999996362,1.025,Khớp
+results/anytime/pairs.csv,D,set_000870,Số bộ,32,32,Khớp
+results/anytime/pairs.csv,D,set_000272,Số bộ,15,15,Khớp
+results/anytime/pairs.csv,D,set_000831,Số bộ,20,20,Khớp
+results/anytime/pairs.csv,D,set_000853,Số bộ,33,33,Khớp
+results/anytime/pairs.csv,D,set_000229,Số bộ,28,28,Khớp
+results/anytime/pairs.csv,D,set_000263,Số bộ,23,23,Khớp
+results/anytime/pairs.csv,D,set_000253,Số bộ,23,23,Khớp
+results/anytime/pairs.csv,D,set_000359,Số bộ,17,17,Khớp
+results/anytime/pairs.csv,D,set_000794,Số bộ,14,14,Khớp
+results/anytime/pairs.csv,D,set_000242,Số bộ,10,10,Khớp
+results/anytime/pairs.csv,D,set_000618,Số bộ,18,18,Khớp
+results/anytime/pairs.csv,D,set_000222,Số bộ,9,9,Khớp
