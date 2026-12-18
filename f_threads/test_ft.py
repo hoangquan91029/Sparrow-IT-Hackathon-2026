@@ -8,12 +8,14 @@ import tempfile
 import unittest
 from pathlib import Path
 from time import monotonic
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 BUILD = (ROOT / "work/f-threads-build/current").resolve()
 sys.path.insert(0, str(BUILD))
 from duplicate_geometry import DuplicateGeometry
 from geometry import validate
+from native_geometry import document, flatten
 from tiling import read_tile
 
 
@@ -92,9 +94,9 @@ service.main()
         self.assertEqual(validate(geom.data, result)["n"], final_count)
         original = read(self.out / f"best-{initial_count}.json")
         self.assertEqual(validate(geom.data, original)["n"], initial_count)
+        self.assertEqual(reply["tail_attempts"], 1)
         if reason:
             self.assertEqual(geom.updates[-1]["reason"], reason)
-            self.assertEqual(reply["tail_attempts"], 0)
             prefix_count = initial_count - selected_k
             self.assertEqual(
                 [piece for piece in result["placements"] if piece["set_id"] <= prefix_count],
@@ -103,7 +105,6 @@ service.main()
         else:
             self.assertEqual([update["reason"] for update in geom.updates], ["duplicate"])
             self.assertEqual(result, original)
-            self.assertEqual(reply["tail_attempts"], 1)
 
     def test_replace_pair_with_triple(self):
         self.check_tail_substitution(56, 11.1, 11.5, 2, 4, 5, "substitute-2-to-3")
@@ -114,15 +115,17 @@ service.main()
     def test_preserve_layout_when_tail_does_not_fit(self):
         self.check_tail_substitution(72, 15.5, 11.1, 3, 6, 6, None)
 
-    def make_tail_append_case(self, length):
+    def make_tail_append_case(
+        self, length, blocks=((1, 0, 0, 0), (2, 0, 0, 11.1), (3, 90, 6, 7.1)), *, width=11,
+    ):
         self.out.mkdir()
         source = self.tmp / "input.json"
         piece = dict(id="p", quantity=1, vertices=[[0, 0], [10, 0], [10, 6], [0, 6]])
-        source.write_text(json.dumps(dict(L=length, W=11, pieces=[piece])))
+        source.write_text(json.dumps(dict(L=length, W=width, pieces=[piece])))
         tiles = []
         geom = DuplicateGeometry(source, self.out)
         geom.updates = []
-        for k, angle, start, spacing in ((1, 0, 0, 0), (2, 0, 0, 11.1), (3, 90, 6, 7.1)):
+        for k, angle, start, spacing in blocks:
             job = self.out / f"job-{k}"
             job.mkdir()
             items = [
@@ -134,6 +137,27 @@ service.main()
             tiles.append(read_tile(geom.data, k, solution))
         return geom, tiles
 
+    def test_tail_can_rotate_the_adjacent_existing_block(self):
+        blocks = ((1, 0, 0, 0), (2, 0, 0, 11.1), (3, 0, 0, 11.1))
+        cases = ((1, 1, "append-k1"), (2, 3, "substitute-2-to-3"), (3, 2, "substitute-3-to-2-2"))
+        for initial_k, incoming_k, reason in cases:
+            with self.subTest(reason=reason):
+                self.out = self.tmp / reason
+                geom, tiles = self.make_tail_append_case(130, blocks, width=14)
+                initial = tiles[initial_k - 1]
+                incoming = tiles[incoming_k - 1]
+                step = geom.archive.step(initial, initial)
+                plan = [(initial, i * step) for i in range(3)]
+                geom.consider(plan, "duplicate")
+
+                geom.try_tail(plan, [incoming], 1, monotonic() + 2)
+
+                self.assertEqual(geom.updates[-1]["reason"], reason)
+                self.assertEqual(geom.plan[0], plan[0])
+                adjacent = geom.plan[2 if initial_k == 1 else 1][0]
+                self.assertGreater(adjacent.y.min(), initial.y.min())
+                self.assertEqual(validate(geom.data, read(self.out / "result.json"))["n"], 3 * initial_k + 1)
+
     def test_append_k1_after_failed_substitution(self):
         geom, _ = self.make_tail_append_case(54)
         reply = geom.handle(dict(op="duplicate", deadline=monotonic() + 2))
@@ -143,20 +167,64 @@ service.main()
         self.assertEqual([tile.k for tile, _ in geom.plan], [3, 3, 1])
         self.assertEqual(validate(geom.data, read(self.out / "result.json"))["n"], 7)
 
-    def test_append_k2_when_both_tail_blocks_fit(self):
-        geom, tiles = self.make_tail_append_case(65)
-        single = tiles[0]
-        triple = tiles[-1]
-        plan = [(triple, 0), (triple, geom.archive.step(triple, triple))]
-        self.assertLessEqual(
-            plan[-1][1] + geom.archive.step(triple, single) + single.width,
-            geom.data["L"],
-        )
+    def test_append_k1_when_shorter_than_valid_replacement(self):
+        blocks = ((1, 0, 0, 0), (2, 90, 6, 7.1), (3, 90, 6, 10))
+        geom, (_, pair, triple) = self.make_tail_append_case(40.5, blocks)
+        replacement = [(pair, 0), (triple, geom.archive.step(pair, triple))]
+        self.assertEqual(validate(geom.data, document(flatten(replacement)))["n"], 5)
+
+        reply = geom.handle(dict(op="duplicate", deadline=monotonic() + 2))
+        self.assertEqual(reply["selected_k"], 2)
+        self.assertEqual(geom.updates[-1]["reason"], "append-k1")
+        self.assertEqual(reply["score"]["n"], 5)
+        self.assertLess(reply["length"], replacement[-1][1] + triple.width)
+
+    def test_append_k1_when_gain_and_free_area_tie(self):
+        blocks = ((1, 0, 0, 0), (2, 0, 0, 12), (3, 0, 0, 12))
+        geom, tiles = self.make_tail_append_case(35, blocks)
+        single, pair, triple = tiles
+        plan = [(pair, 0)]
+        append_start = pair.width + 2
+        self.assertEqual(append_start + single.width, triple.width)
+        self.assertEqual(validate(geom.data, document(flatten([(triple, 0)])))["n"], 3)
+
         geom.consider(plan, "duplicate")
-        geom.try_tail_append(plan, tiles, monotonic() + 2)
+        with patch.object(geom.archive, "step", return_value=append_start):
+            geom.try_tail(plan, tiles, geom.archive.upper - geom.score["n"], monotonic() + 2)
+
+        self.assertEqual(geom.updates[-1]["reason"], "append-k1")
+        self.assertEqual(geom.score["n"], 3)
+        self.assertEqual(geom.length, triple.width)
+
+    def test_append_k2_when_valid_replacement_adds_fewer_sets(self):
+        blocks = ((1, 0, 0, 0), (2, 0, 0, 11.1), (3, 90, 6, 9.1))
+        geom, tiles = self.make_tail_append_case(73, blocks)
+        _, pair, triple = tiles
+        plan = [(triple, 0), (triple, geom.archive.step(triple, triple))]
+        first_pair_start = geom.archive.step(triple, pair)
+        replacement = [
+            plan[0],
+            (pair, first_pair_start),
+            (pair, first_pair_start + geom.archive.step(pair, pair)),
+        ]
+        self.assertEqual(validate(geom.data, document(flatten(replacement)))["n"], 7)
+        geom.consider(plan, "duplicate")
+        geom.try_tail(plan, tiles, geom.archive.upper - geom.score["n"], monotonic() + 2)
         self.assertEqual(geom.updates[-1]["reason"], "append-k2")
         self.assertEqual([tile.k for tile, _ in geom.plan], [3, 3, 2])
         self.assertEqual(validate(geom.data, read(self.out / "result.json"))["n"], 8)
+
+    def test_append_k3_when_it_adds_the_most_sets(self):
+        geom, tiles = self.make_tail_append_case(65)
+        triple = tiles[-1]
+        plan = [(triple, 0), (triple, geom.archive.step(triple, triple))]
+        geom.consider(plan, "duplicate")
+
+        geom.try_tail(plan, tiles, geom.archive.upper - geom.score["n"], monotonic() + 2)
+
+        self.assertEqual(geom.updates[-1]["reason"], "append-k3")
+        self.assertEqual([tile.k for tile, _ in geom.plan], [3, 3, 3])
+        self.assertEqual(validate(geom.data, read(self.out / "result.json"))["n"], 9)
 
     def test_leave_tail_empty_when_neither_block_fits(self):
         geom, _ = self.make_tail_append_case(50)
@@ -212,7 +280,7 @@ service.main()
         self.assertEqual(info["selected_k"], expected["k"])
         self.assertGreaterEqual(info["native_stats"]["pitch_calls"], 3)
         self.assertIn(info["tail_attempts"], (0, 1))
-        self.assertIn(score["n"] - info["copies"] * info["selected_k"], (0, 1, 2))
+        self.assertIn(score["n"] - info["copies"] * info["selected_k"], (0, 1, 2, 3))
         self.assertEqual(len(info["offsets"]), info["copies"])
         self.assertTrue(all(angle in (0, 180) for angle in info["orientations"]))
         events = [

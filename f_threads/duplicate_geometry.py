@@ -47,16 +47,10 @@ class DuplicateGeometry(Geometry):
 
         plan = self.plan
         copies = len(plan)
-        n = self.score["n"]
-        tail_attempts = 0
-        if (
-            n < self.archive.upper
-            and monotonic() < deadline
-            and not self.try_tail_substitution(plan, tiles, deadline)
-            and monotonic() < deadline
-        ):
-            tail_attempts = 1
-            self.try_tail_append(plan, tiles, deadline)
+        remaining = self.archive.upper - self.score["n"]
+        tail_attempts = int(remaining > 0 and monotonic() < deadline)
+        if tail_attempts:
+            self.try_tail(plan, tiles, remaining, deadline)
 
         return {
             "score": self.score,
@@ -71,35 +65,39 @@ class DuplicateGeometry(Geometry):
             "native_stats": dict(self.archive.counters),
         }
 
-    def try_tail_substitution(self, plan, tiles, deadline):
+    def tail_orientations(self, prefix, tile, count):
+        orientations = (tile, self.archive.reverse(tile))
+        for suffix in product(orientations, repeat=count):
+            yield prefix, suffix
+
+        if prefix:
+            # Refit the adjacent block as well so its join to the prefix is checked.
+            head = prefix[:-1]
+            adjacent = self.archive.reverse(prefix[-1][0])
+            for suffix in product(orientations, repeat=count):
+                yield head, (adjacent, *suffix)
+
+    def tail_options(self, plan, tiles, remaining):
+        # Stable sorting keeps whole-block appends first when both scores tie.
+        for tile in tiles:
+            if tile.k <= remaining:
+                for prefix, suffix in self.tail_orientations(plan, tile, 1):
+                    yield prefix, suffix, tile.k, f"append-k{tile.k}"
+
         last_k = plan[-1][0].k
-        if last_k not in (2, 3):
-            return False
-        replacement = next((tile for tile in tiles if tile.k == 5 - last_k), None)
-        if replacement is None:
-            return False
+        if last_k in (2, 3):
+            replacement = next((tile for tile in tiles if tile.k == 5 - last_k), None)
+            if replacement is not None:
+                count = 1 if last_k == 2 else 2
+                reason = "substitute-2-to-3" if last_k == 2 else "substitute-3-to-2-2"
+                for prefix, suffix in self.tail_orientations(plan[:-1], replacement, count):
+                    yield prefix, suffix, 1, reason
 
-        orientations = (replacement, self.archive.reverse(replacement))
-        count = 1 if last_k == 2 else 2
-        reason = "substitute-2-to-3" if last_k == 2 else "substitute-3-to-2-2"
-        return self.try_tail_options(plan[:-1], product(orientations, repeat=count), reason, deadline)
-
-    def try_tail_append(self, plan, tiles, deadline):
-        remaining = self.archive.upper - self.score["n"]
-        for tile in sorted(tiles, key=lambda tile: -tile.k):
-            if monotonic() >= deadline:
-                return
-            if tile.k > min(2, remaining):
-                continue
-            suffixes = [(tile,), (self.archive.reverse(tile),)]
-            if self.try_tail_options(plan, suffixes, f"append-k{tile.k}", deadline):
-                return
-
-    def try_tail_options(self, prefix, suffixes, reason, deadline):
+    def try_tail(self, plan, tiles, remaining, deadline):
         candidates = []
-        for suffix in suffixes:
+        for prefix, suffix, gain, reason in self.tail_options(plan, tiles, remaining):
             if monotonic() >= deadline:
-                return False
+                return
             candidate = prefix.copy()
             try:
                 for tile in suffix:
@@ -110,13 +108,14 @@ class DuplicateGeometry(Geometry):
                     candidate.append((tile, start))
             except ValueError:
                 continue
-            if span(candidate) <= self.data["L"]:
-                candidates.append(candidate)
+            length = span(candidate)
+            if length <= self.data["L"]:
+                # Less length leaves more free area across the fixed fabric width.
+                candidates.append((-gain, length, candidate, reason))
 
-        for candidate in sorted(candidates, key=span):
+        for _, _, candidate, reason in sorted(candidates, key=lambda option: option[:2]):
             if self.consider_if_valid(candidate, reason, deadline):
-                return True
-        return False
+                return
 
     def consider_if_valid(self, plan, reason, deadline):
         if monotonic() >= deadline:
