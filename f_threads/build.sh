@@ -19,10 +19,11 @@ ln -s "$PWD/.tools" "$dst/.tools"
 ln -s "$PWD/data" "$dst/data"
 bin=$dst/sparrow/src/bin/ft
 mkdir -p "$bin" "$dst/sparrow/target/release" "$dst/scheduler/target/release"
-cp "$dst/scheduler/src/main.rs" "$bin/"
-cp f_threads/{pool,run,search}.rs "$bin/"
-cp f_threads/{duplicate_geometry.py,threads.patch} "$dst/"
-patch --batch --fuzz=0 -s -p1 -d "$dst" < "$dst/threads.patch"
+cp "$dst/scheduler/src/"{main,policy,run}.rs "$bin/"
+cp "$dst/sparrow/src/bin/anytime.rs" "$bin/search.rs"
+cp f_threads/pool.rs "$bin/"
+patch --batch --fuzz=0 -s -p1 -d "$dst" < f_threads/threads.patch
+cmp "$dst/scheduler/src/policy.rs" "$bin/policy.rs"
 if [[ ! -f sparrow/target/release/libnesting.so ]]; then
     python3 build_native.py
 fi

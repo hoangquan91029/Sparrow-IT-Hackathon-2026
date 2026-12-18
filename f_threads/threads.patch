@@ -118,67 +118,304 @@
              self.workers.par_iter_mut().map(|worker| {
 --- a/sparrow/src/bin/ft/main.rs
 +++ b/sparrow/src/bin/ft/main.rs
-@@ -1,7 +1,8 @@
--// Linux supervisor and adaptive worker controller. The separate supervisor
-+// Linux supervisor and fixed-window search controller. The separate supervisor
+@@ -1,7 +1,9 @@
+ // Linux supervisor and adaptive worker controller. The separate supervisor
  // enforces the wall limit even during a blocked read or geometry operation.
--mod policy;
+ mod policy;
 +mod pool;
  mod run;
 +mod search;
  use anyhow::{Context, Result, bail, ensure};
  use serde_json::{Value, json};
  use std::{
-@@ -63,7 +64,7 @@
-                 .unwrap()
-                 .to_owned(),
-             workers: 3,
--            soft: 90.,
-+            soft: 115.,
-             hard: 120.,
-             seed: 2026,
-             start,
-@@ -80,21 +81,13 @@
-             }
-         }
-         ensure!(
--            a.workers > 0 && a.hard > 0. && a.hard <= 120. && a.soft > 0. && a.soft.is_finite(),
--            "invalid worker count or budget"
-+            a.workers == 3 && a.soft > 0. && a.soft <= 115. && a.hard > a.soft && a.hard <= 120.,
-+            "FT requires 3 workers and 0 < soft <= 115, with soft < hard <= 120"
-         );
--        a.soft = a.soft.min(a.hard);
-         Ok(a)
+@@ -93,9 +95,6 @@
+         self.workers
+             .min(thread::available_parallelism().map_or(1, usize::from))
      }
-     fn time(&self) -> f64 {
-         clock() - self.start
--    }
--    fn capacity(&self) -> usize {
--        self.workers
--            .min(thread::available_parallelism().map_or(1, usize::from))
--    }
 -    fn engine(&self) -> PathBuf {
 -        self.root.join("sparrow/target/release/anytime")
-     }
+-    }
  }
  
-@@ -106,7 +99,7 @@
- impl Service {
-     fn spawn(a: &Config) -> Result<Self> {
-         let mut child = Command::new("python3")
--            .arg(a.root.join("schedule_geometry.py"))
-+            .arg(a.root.join("duplicate_geometry.py"))
-             .arg(&a.input)
-             .arg(&a.out)
-             .stdin(Stdio::piped())
-@@ -128,8 +121,8 @@
+ struct Service {
+@@ -128,8 +127,8 @@
  
  fn supervise(a: Config) -> Result<()> {
      ensure!(
 -        a.engine().is_file() && a.root.join("schedule_geometry.py").is_file(),
 -        "missing anytime worker or geometry service"
-+        a.root.join("duplicate_geometry.py").is_file(),
-+        "missing FT geometry service"
++        a.root.join("schedule_geometry.py").is_file(),
++        "missing F geometry service"
      );
      fs::create_dir_all(&a.out)?;
      ensure!(
+--- a/sparrow/src/bin/ft/run.rs
++++ b/sparrow/src/bin/ft/run.rs
+@@ -8,7 +8,7 @@
+     init: String,
+     seed: u64,
+     dir: PathBuf,
+-    proc: Child,
++    worker: pool::Worker,
+     born: f64,
+     heartbeat: f64,
+     age: f64,
+@@ -26,11 +26,6 @@
+     fn active(&self) -> bool {
+         self.status == "running"
+     }
+-    fn signal(&self, signal: i32) {
+-        unsafe {
+-            libc::kill(self.proc.id() as i32, signal);
+-        }
+-    }
+     fn observe(&mut self, t: f64, s: &Value) {
+         let age = s["age"].as_f64().unwrap_or(0.);
+         if age <= self.age {
+@@ -61,6 +56,7 @@
+     quota: usize,
+     queue: VecDeque<Attempt>,
+     jobs: Vec<Job>,
++    lanes: Vec<pool::Lane>,
+     best: usize,
+     used: f64,
+     history: Vec<(f64, usize)>,
+@@ -91,14 +87,14 @@
+         if let Some(i) = idx {
+             let j = &self.jobs[i];
+             let p = &j.progress;
+-            row.extend(json!({"id":j.id,"k":j.attempt.k,"trial":j.attempt.trial,"seed":j.seed,"init":j.init,"phase":j.phase,"iters":j.iters,"depth":j.depth,"pitch":p.pitch,"width":p.width,"stale":self.t()-p.changed,"cost":p.cost,"score":self.score(i),"work_s":p.cost*j.depth as f64}).as_object().unwrap().clone());
++            row.extend(json!({"slot":j.worker.slot,"tid":j.worker.tid,"id":j.id,"k":j.attempt.k,"trial":j.attempt.trial,"seed":j.seed,"init":j.init,"phase":j.phase,"iters":j.iters,"depth":j.depth,"pitch":p.pitch,"width":p.width,"stale":self.t()-p.changed,"cost":p.cost,"score":self.score(i),"work_s":p.cost*j.depth as f64}).as_object().unwrap().clone());
+         }
+         writeln!(&self.trace, "{data}")?;
+         Ok(())
+     }
+ 
+     // A geometric operation borrows the least promising live lane. Resume it
+-    // before propagating any IPC error, so cleanup never blocks on SIGSTOP.
++    // before propagating any IPC error, so a paused worker can always finish.
+     fn geometry(&mut self, req: Value) -> Result<Value> {
+         let paused = if self.active() >= self.quota {
+             (0..self.jobs.len())
+@@ -108,12 +104,12 @@
+             None
+         };
+         if let Some(i) = paused {
+-            self.jobs[i].signal(libc::SIGSTOP);
++            self.jobs[i].worker.pause(true);
+         }
+         let t = self.t();
+         let answer = self.service.call(req);
+         if let Some(i) = paused {
+-            self.jobs[i].signal(libc::SIGCONT);
++            self.jobs[i].worker.pause(false);
+         }
+         let mut response = answer?;
+         for update in response["updates"]
+@@ -204,15 +200,13 @@
+             return Ok(());
+         }
+         let dir = self.a.out.join(format!("job-{id}"));
+-        let log = fs::File::create(dir.join("log"))?;
+-        let proc = Command::new(self.a.engine())
+-            .arg(self.left().to_string())
+-            .arg(seed.to_string())
+-            .current_dir(&dir)
+-            .stdout(log.try_clone()?)
+-            .stderr(log)
+-            .stdin(Stdio::null())
+-            .spawn()?;
++        let slot = (0..self.lanes.len())
++            .find(|&n| !self.jobs.iter().any(|j| j.active() && j.worker.slot == n))
++            .unwrap_or(self.lanes.len());
++        if slot == self.lanes.len() {
++            self.lanes.push(pool::Lane::new(slot)?);
++        }
++        let worker = self.lanes[slot].submit(slot, &dir, seed, self.left(), self.a.start)?;
+         let t = self.t();
+         let cost = self
+             .jobs
+@@ -229,7 +223,7 @@
+             init,
+             seed,
+             dir,
+-            proc,
++            worker,
+             born: t,
+             heartbeat: t,
+             age: 0.,
+@@ -262,10 +256,10 @@
+     }
+ 
+     fn poll(&mut self, i: usize) -> Result<()> {
+-        let done = self.jobs[i].proc.try_wait()?;
++        let done = self.jobs[i].worker.poll()?;
+         let t = self.t();
+         if let Some(s) = done {
+-            self.jobs[i].status = if s.success() { "ok" } else { "crash" };
++            self.jobs[i].status = if s { "ok" } else { "crash" };
+         }
+         if self.left() > 0.09 && (done.is_some() || self.jobs[i].stopping.is_none()) {
+             let path = self.jobs[i].dir.join("status.json");
+@@ -357,8 +351,7 @@
+     }
+     fn kill(&mut self, i: usize) -> Result<()> {
+         let j = &mut self.jobs[i];
+-        j.proc.kill()?;
+-        j.proc.wait()?;
++        j.worker.cancel()?;
+         j.status = "timeout";
+         self.event("exit", "timeout", Some(i), json!({}))
+     }
+@@ -455,6 +448,9 @@
+                 self.kill(i)?;
+             }
+         }
++        for lane in self.lanes.drain(..) {
++            lane.close()?;
++        }
+         self.event("finish", reason, None, json!({}))?;
+         let mut reply = self.service.call(json!({"op":"finish"}))?;
+         ensure!(
+@@ -470,7 +466,7 @@
+         let own = cpu(libc::RUSAGE_SELF);
+         m.as_object_mut().unwrap().extend(json!({"input":self.a.input.file_name().unwrap().to_string_lossy(),
+           "events":self.history,"seconds":self.t(),"upper":self.upper,"cpu_s":own+cpu(libc::RUSAGE_CHILDREN),
+-          "scheduler_cpu_s":own,"soft":self.limit.soft,"hard":self.limit.hard,"reason":reason,"rejected":self.errors,
++          "scheduler_cpu_s":cpu(libc::RUSAGE_THREAD),"execution":"threads","soft":self.limit.soft,"hard":self.limit.hard,"reason":reason,"rejected":self.errors,
+           "tail_attempts":self.tails,"backend":"rust","scheduler":"rust","native_stats":reply["native_stats"],
+           "blocks":blocks,"length":reply["length"]}).as_object().unwrap().clone());
+         publish(&self.a.out.join("metrics.json"), &m)
+@@ -504,6 +500,7 @@
+         length,
+         queue,
+         jobs: vec![],
++        lanes: vec![],
+         best: 0,
+         used: length,
+         history: vec![],
+--- a/sparrow/src/bin/ft/search.rs
++++ b/sparrow/src/bin/ft/search.rs
+@@ -18,14 +18,20 @@
+         terminator::Terminator,
+     },
+ };
+-use std::{cell::Cell, fs, time::Duration};
++use std::{
++    cell::Cell,
++    fs,
++    path::{Path, PathBuf},
++    time::Duration,
++};
+ 
+-fn publish(path: &str, o: impl serde::Serialize) {
+-    let tmp = format!("{path}.part");
++fn publish(dir: &Path, path: &str, o: impl serde::Serialize) {
++    let tmp = dir.join(format!("{path}.part"));
+     fs::write(&tmp, serde_json::to_vec(&o).unwrap()).unwrap();
+-    fs::rename(&tmp, path).unwrap();
++    fs::rename(&tmp, dir.join(path)).unwrap();
+ }
+ struct Work {
++    dir: PathBuf,
+     start: Instant,
+     iterations: Cell<u64>,
+     moves: Cell<usize>,
+@@ -43,6 +49,7 @@
+     fn status(&self) {
+         self.stamp.set(Instant::now());
+         publish(
++            &self.dir,
+             "status.json",
+             json!({"age":self.start.elapsed().as_secs_f64(),
+             "iters":self.iterations.get(),"moves":self.moves.get(),"evals":self.evals.get(),
+@@ -53,6 +60,7 @@
+ struct Gate<'a> {
+     w: &'a Work,
+     hard: Instant,
++    control: &'a super::pool::Control,
+ }
+ impl Terminator for Gate<'_> {
+     fn new_timeout(&mut self, _: Duration) {
+@@ -66,6 +74,9 @@
+         self.kill()
+     }
+     fn kill(&self) -> bool {
++        if self.control.interrupted(self.hard) {
++            return true;
++        }
+         let w = self.w;
+         let now = Instant::now();
+         if now >= self.hard {
+@@ -73,7 +84,7 @@
+         }
+         if now.duration_since(w.poll.get()).as_millis() >= 45 {
+             w.poll.set(now);
+-            if let Ok(text) = fs::read_to_string("control.json") {
++            if let Ok(text) = fs::read_to_string(w.dir.join("control.json")) {
+                 if let Ok([cmd, limit]) = serde_json::from_str::<[u64; 2]>(&text) {
+                     w.allowance.set(limit);
+                     w.command.set(cmd as u8);
+@@ -112,6 +123,7 @@
+         }
+         let seq = w.pushes.get() + 1;
+         publish(
++            &w.dir,
+             "feasible.json",
+             json!({"seq":seq,"solution":export(s,w.start)}),
+         );
+@@ -120,11 +132,17 @@
+         w.status();
+     }
+ }
+-fn main() -> anyhow::Result<()> {
++pub fn solve(
++    dir: &Path,
++    seed: u64,
++    limit: Duration,
++    control: &super::pool::Control,
++) -> anyhow::Result<()> {
+     let now = Instant::now();
+-    let args: Vec<_> = std::env::args().collect();
+-    let limit = Duration::from_secs_f64(args[1].parse()?);
++    // An original attempt may follow a core or boundary attempt on this lane.
++    sparrow::boundary::reset();
+     let w = Work {
++        dir: dir.to_owned(),
+         start: now,
+         iterations: Cell::new(0),
+         moves: Cell::new(0),
+@@ -150,12 +168,12 @@
+     );
+     let inst = import_instance(
+         &importer,
+-        &serde_json::from_slice(&fs::read("input.json")?)?,
++        &serde_json::from_slice(&fs::read(dir.join("input.json"))?)?,
+     )?;
+-    if let Ok(data) = fs::read("hints.json") {
++    if let Ok(data) = fs::read(dir.join("hints.json")) {
+         sparrow::boundary::load(&data)?
+     }
+-    let warm = if let Ok(data) = fs::read("warm.json") {
++    let warm = if let Ok(data) = fs::read(dir.join("warm.json")) {
+         let saved = import_solution(&inst, &serde_json::from_slice(&data)?)?;
+         let mut prob = jagua_rs::probs::spp::entities::SPProblem::new(inst.clone())?;
+         prob.restore(&saved);
+@@ -167,14 +185,15 @@
+     } else {
+         None
+     };
+-    eprintln!("warm={}", warm.is_some());
++    fs::write(dir.join("log"), format!("warm={}\n", warm.is_some()))?;
+     optimize(
+         inst,
+-        Xoshiro256PlusPlus::seed_from_u64(args[2].parse()?),
++        Xoshiro256PlusPlus::seed_from_u64(seed),
+         &mut Observe(&w),
+         &mut Gate {
+             w: &w,
+             hard: now + limit,
++            control,
+         },
+         &cfg.expl_cfg,
+         &cfg.cmpr_cfg,
