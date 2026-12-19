@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <title>Sparrow — Fabric nesting for complete sets</title>
+  <link rel="stylesheet" href="web-demo/styles.css">
+  <link rel="stylesheet" href="web-demo/dialog-motion.css">
+  <script defer src="web-demo/i18n.js"></script>
+  <script defer src="web-demo/catalog.js"></script>
+  <script defer src="web-demo/model.js"></script>
+  <script defer src="web-demo/viewer.js"></script>
+  <script defer src="web-demo/dialog-motion.js"></script>
+  <script defer src="web-demo/app.js"></script>
+  <script defer src="web-demo/pipeline.js"></script>
+  <script defer src="web-demo/benchmark.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to content</a>
+  <header class="site-header">
+    <div class="shell nav-inner">
+      <a class="wordmark" href="#overview" aria-label="Sparrow overview"><span class="mark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M4 8h24l-7 7H12l-8-7Zm8 9h7l-7 7v-7Z" fill="currentColor"/></svg></span>Sparrow<span class="wordmark-dot">.</span></a>
+      <nav id="navigation" aria-label="Main navigation">
+        <a href="#overview">Overview</a><a href="#playground">Playground</a><a href="#algorithm">Algorithm</a><a href="#benchmark">Benchmark</a>
+        <a class="source-nav" href="https://github.com/hoangquan91029/Sparrow-IT-Hackathon-2026">GitHub ↗</a>
+      </nav>
+      <div class="nav-actions">
+        <label for="language" class="sr-only">Language</label>
+        <select id="language" aria-label="Language">
+          <option value="en" lang="en">English</option>
+          <option value="vi" lang="vi">Tiếng Việt</option>
+        </select>
+        <button id="menu" class="button mobile-menu" type="button" aria-expanded="false" aria-controls="navigation">Menu</button>
+        <a class="button primary nav-cta" href="#playground">Launch Playground <span aria-hidden="true">↗</span></a>
+      </div>
+    </div>
+  </header>
+  <main id="content">
+    <section class="hero shell" id="overview" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="dot" aria-hidden="true"></span> IT Hackathon 2026</p>
+        <h1 id="hero-title">Less waste.<br><span>More possibilities.</span></h1>
+        <p class="hero-description">Sparrow fits more complete garment sets onto a single sheet of fabric.</p>
+        <div class="hero-actions"><a class="button primary" href="#playground">Launch Playground <span aria-hidden="true">↗</span></a><a class="button secondary" href="#algorithm">Explore the algorithm <span aria-hidden="true">↓</span></a></div>
+      </div>
+      <figure class="hero-layout">
+        <figcaption class="hero-caption"><div><p class="technical">FT LIVE RUN</p><p>Fabric layout</p></div><span class="mode-label"><span class="dot" aria-hidden="true"></span> <span id="hero-status">Ready for a live run</span></span></figcaption>
+        <div class="hero-stage">
+          <svg id="hero-fabric" viewBox="0 0 6000 1500" role="img" aria-label="Fabric layout from the current live run"></svg>
+        </div>
+        <div class="hero-dimensions technical"><span id="hero-length">← 6,000 MM →</span><span id="hero-width">1,500 MM HIGH</span></div>
+        <dl id="hero-metrics" class="hero-metrics"><div><dt>Complete sets</dt><dd>—</dd></div><div><dt>Fabric used</dt><dd>—</dd></div><div><dt>Waste area</dt><dd>—</dd></div></dl>
+      </figure>
+    </section>
+
+    <section class="playground section" id="playground" aria-labelledby="play-title">
+      <div class="shell">
+        <div class="section-heading"><p class="eyebrow"><span class="dot" aria-hidden="true"></span> Optimization Playground</p><h2 id="play-title">Run the optimizer.</h2><p>Choose an input file and run FT directly on this machine.</p></div>
+        <div class="workspace">
+          <aside class="settings">
+            <h3>Run setup</h3>
+            <button id="settings-toggle" type="button" aria-expanded="true" aria-controls="setup-fields">Hide settings</button>
+            <div id="setup-fields">
+              <p class="fine">Choose a sample source</p>
+              <div class="sample-sources">
+                <button type="button" class="button secondary" data-source="input">Input samples</button>
+                <button type="button" class="button secondary" data-source="train">Training samples</button>
+              </div>
+              <p id="chosen-file" class="fine">No sample selected</p>
+              <dl class="config" id="config"></dl>
+              <button id="start-run" type="button" class="button primary wide" disabled>Start optimization</button>
+            </div>
+          </aside>
+          <div class="workspace-main">
+            <div class="workspace-top"><div><p class="technical" id="case-label">FABRIC VIEW</p><h3 id="layout-title">Fabric layout</h3></div><span id="mode" class="mode-label">Ready</span></div>
+            <p id="message" class="message" role="status">Select a sample to start a live run.</p>
+            <div id="run-timer" class="run-timer" hidden>
+              <span class="dot" aria-hidden="true"></span>
+              <div><strong>Optimizing with FT</strong><p class="fine">Searching K1, K2 and K3 before assembling the final layout.</p></div>
+              <output id="clock" aria-label="Elapsed runtime">0 s</output>
+            </div>
+            <div class="viewer-tools" aria-label="Fabric view controls">
+              <div class="tool-spacer"></div>
+              <button id="zoom-out" type="button" aria-label="Zoom out" disabled>−</button><button id="zoom-in" type="button" aria-label="Zoom in" disabled>+</button>
+            </div>
+            <div class="viewer-stage" id="viewer-stage">
+              <svg id="fabric" tabindex="0" role="group" aria-label="Fabric layout. Use plus or minus to zoom. Pan within the fabric only when zoomed in."></svg>
+              <div class="axes technical" aria-hidden="true">Y ↑ &nbsp; X →</div>
+            </div>
+            <div class="viewer-key"><span id="scale-label"></span><span>Origin: bottom left</span></div>
+            <dl id="metrics" class="metric-strip"></dl>
+            <div id="block-results" class="block-results" hidden>
+              <h3>Best blocks from this run</h3>
+              <p class="fine">Each color represents one complete set. The outlined label marks the block selected by FT.</p>
+              <div id="blocks" class="block-grid"></div>
+            </div>
+            <details class="inspector">
+              <summary>Piece inspector and exports</summary>
+              <label for="set-select">Inspect a complete set</label><select id="set-select" disabled></select>
+              <dl id="set-details" class="config"></dl>
+              <label for="piece-select">Select a piece</label><select id="piece-select" disabled></select>
+              <dl id="piece-details" class="config"></dl>
+              <p id="output-path" class="fine"></p>
+              <div class="exports"><button id="save-json" type="button" disabled>Placements JSON</button><button id="save-svg" type="button" disabled>SVG</button><button id="save-png" type="button" disabled>PNG</button></div>
+            </details>
+          </div>
+        </div>
+        <dialog id="sample-dialog" aria-labelledby="sample-title">
+          <div class="sample-dialog-inner">
+            <div class="sample-dialog-header"><h3 id="sample-title">Choose a sample</h3><button id="sample-close" type="button" aria-label="Close sample selector">×</button></div>
+            <label for="sample-search">Search filenames</label>
+            <input id="sample-search" type="search" autocomplete="off">
+            <p id="sample-count" class="fine" role="status"></p>
+            <ul id="sample-list"></ul>
+          </div>
+        </dialog>
+      </div>
+    </section>
+
+    <section class="section algorithm shell" id="algorithm" aria-labelledby="algorithm-title">
+      <div class="section-heading"><p class="eyebrow"><span class="dot" aria-hidden="true"></span> Algorithm pipeline</p><h2 id="algorithm-title">From pieces to production.</h2><p>Five stages explain how Sparrow assembles complete sets. The diagrams are illustrative.</p></div>
+      <div id="ring" class="ring" tabindex="0" aria-roledescription="carousel" aria-label="Algorithm stages"></div>
+      <div class="ring-controls"><button id="ring-prev" type="button" aria-label="Previous stage">←</button><div id="ring-ticks" aria-label="Choose stage"></div><button id="ring-next" type="button" aria-label="Next stage">→</button><button id="ring-auto" type="button" aria-pressed="false">Play</button></div>
+      <p id="ring-announcement" class="sr-only" aria-live="polite"></p>
+      <dialog id="stage-dialog" aria-labelledby="stage-title"><div class="dialog-inner"><button id="stage-close" type="button" aria-label="Close stage details">×</button><div id="stage-diagram"></div><div class="dialog-copy"><p class="eyebrow" id="stage-label"></p><h3 id="stage-title"></h3><p id="stage-description"></p><dl id="stage-io" class="config"></dl></div></div></dialog>
+    </section>
+
+    <section class="section benchmark" id="benchmark" aria-labelledby="benchmark-title">
+      <div class="shell">
+        <div class="section-heading"><p class="eyebrow"><span class="dot" aria-hidden="true"></span> Benchmark results</p><h2 id="benchmark-title">What changed on fabric.</h2><p>Matched E and F runs on 12 inputs. Seed 2026, three logical CPUs per input, 90 s soft policy and 120 s hard limit.</p></div>
+        <div class="bench-tools"><label for="bench-case">Test case</label><select id="bench-case"></select><label for="bench-strategy">Strategy</label><select id="bench-strategy"><option value="">Both strategies</option><option value="E">E · Adaptive baseline</option><option value="F">F · Rust scheduler</option></select><label for="bench-validation">Validation</label><select id="bench-validation"><option value="">All recorded runs</option><option value="local">Locally checked</option><option value="independent">Independent local checker</option></select><div class="tool-spacer"></div><a class="button secondary" href="results/rust-scheduler/comparison.csv" download>Source CSV ↓</a></div>
+        <div id="bench-cards" class="bench-cards"></div>
+        <div class="chart-panels"><figure class="chart-panel"><figcaption><h3>Recorded waste over time</h3><p class="fine" id="chart-note"></p></figcaption><svg id="wa-chart" viewBox="0 0 620 264" role="img" aria-label="Step chart of recorded waste area over time"></svg><button id="save-chart" type="button">WA-time PNG ↓</button></figure><figure class="chart-panel"><figcaption><h3>Utilization distribution</h3><p class="fine">Each dot is one final layout. Axis spans the full 0–100% range.</p></figcaption><svg id="util-chart" viewBox="0 0 620 264" role="img" aria-label="Per-case utilization distribution"></svg></figure></div>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Sortable benchmark results"><table><caption class="sr-only">Matched benchmark results</caption><thead><tr><th scope="col"><button type="button" data-sort="case">Case</button></th><th scope="col"><button type="button" data-sort="variant">Strategy</button></th><th scope="col"><button type="button" data-sort="count">Sets</button></th><th scope="col"><button type="button" data-sort="waste">Waste (m²)</button></th><th scope="col"><button type="button" data-sort="utilization">Utilization</button></th><th scope="col"><button type="button" data-sort="wall">Runtime (s)</button></th><th scope="col">Validation</th></tr></thead><tbody id="bench-table"></tbody></table></div>
+        <p class="fine">Validation labels refer to project checkers. Official competition scores are unavailable. See the <a href="results/rust-scheduler/benchmark.md">recorded methodology</a>.</p>
+      </div>
+    </section>
+  </main>
+  <footer class="shell footer"><a class="wordmark" href="#overview">Sparrow<span class="wordmark-dot">.</span></a><span>IT Hackathon 2026 · 2D nesting</span><a href="web-demo/README.md">Technical notes</a><a href="https://github.com/hoangquan91029/Sparrow-IT-Hackathon-2026">GitHub ↗</a></footer>
+</body>
+</html>

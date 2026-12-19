@@ -36,7 +36,6 @@ def main():
     for mask in [
         "*.py",
         "*.sh",
-        "*.html.in",
         "*.patch",
         "*.md",
         "SPARROW-LICENSE",
@@ -44,8 +43,6 @@ def main():
         "requirements.txt",
         "native/*.rs",
         "fixtures/*.json",
-        "tracing/anytime_data.py",
-        "tracing/check_rust.py",
         "rollback/pre-rust-tail.tar.gz",
     ]:
         paths.update(Path().glob(mask))
@@ -61,7 +58,7 @@ def main():
     paths = {
         p
         for p in paths
-        if p != Path("sparrow/data/demo.gif")
+        if p.is_file() and p != Path("sparrow/data/demo.gif")
         and not p.is_relative_to("sparrow/data/experiments")
     }
     for root, mode in [(base, "D"), (trial, "E"), (final, "E")]:

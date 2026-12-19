@@ -1,0 +1,69 @@
+.sample-sources button[data-source]:not(:disabled) {
+  transition: transform 80ms cubic-bezier(.16, 1, .3, 1), background-color 80ms ease, border-color 160ms ease;
+}
+.sample-sources button[data-source]:not(:disabled):active {
+  transform: scale(.96);
+  background-color: #f1eee9;
+}
+.sample-sources .dialog-morph-source {opacity:0}
+.ring-card.dialog-morph-source {visibility:hidden}
+.dialog-spring::backdrop {
+  backdrop-filter: blur(var(--dialog-max-blur, 0px));
+}
+dialog[data-dialog-morph] {
+  background:transparent;
+  border-color:transparent;
+  box-shadow:none;
+  overflow:visible;
+}
+dialog[data-dialog-morph]::backdrop {
+  background:rgb(31 28 23 / var(--dialog-shade, 0));
+  backdrop-filter:blur(var(--dialog-blur, 0px));
+}
+.dialog-morph-shell {
+  position:fixed;
+  top:0;
+  left:0;
+  border:1px solid transparent;
+  display:grid;
+  place-items:center;
+  contain:layout style;
+  pointer-events:none;
+  will-change:transform;
+}
+.sample-morph-label {white-space:nowrap}
+dialog[data-dialog-morph] :is(.sample-dialog-inner,.dialog-inner) {
+  position:relative;
+  pointer-events:none;
+  will-change:transform,clip-path;
+}
+dialog[data-dialog-morph] :is(#sample-close,#stage-close) {transition:none}
+dialog[data-dialog-morph] :is(#sample-close,#sample-search,#sample-list,#stage-close):not([inert]) {
+  pointer-events:auto;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sample-sources button[data-source]:not(:disabled):active {transform:none}
+}
+#sample-dialog[data-sample-pending="input"] #sample-list {min-height:44px}
+#sample-dialog[data-sample-pending="train"] #sample-list {min-height:min(44vh,360px)}
+
+/* Preserve the dialog's scroll position and text wrapping in landscape. */
+#stage-dialog[data-dialog-morph] {overflow:hidden;padding-right:var(--stage-gutter,0px)}
+#stage-dialog[data-dialog-morph] .dialog-inner {background:transparent}
+#stage-dialog[data-dialog-morph] #stage-diagram {visibility:hidden}
+#stage-dialog .dialog-morph-shell {
+  display:block;
+  overflow:hidden;
+  text-align:left;
+}
+#stage-dialog .dialog-morph-shell svg {width:100%}
+#stage-dialog .stage-summary {
+  position:static;
+  display:block;
+  background:none;
+  box-shadow:none;
+  border:none;
+  border-radius:0;
+  transform-origin:top left;
+  transition:none;
+}

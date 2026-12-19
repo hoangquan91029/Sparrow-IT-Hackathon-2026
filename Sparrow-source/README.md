@@ -1,6 +1,6 @@
 # Sparrow cho bài toán Giác đủ bộ · IT Hackathon 2026
 
-Bản nghiên cứu trên Linux x86-64, ngày 15/12/2026. Mở [bảng so sánh](results/compare.html) bằng trình duyệt, không cần máy chủ. [Báo cáo](results/benchmark.md) giải thích cách đo và phạm vi kết luận. Tệp `result.json` trong từng thư mục chạy chứa duy nhất đối tượng `placements`.
+Bản nghiên cứu trên Linux x86-64, ngày 15/12/2026. [Báo cáo](results/benchmark.md) giải thích cách đo và phạm vi kết luận. Tệp `result.json` trong từng thư mục chạy chứa duy nhất đối tượng `placements`.
 
 ## Chạy trên máy đã dựng
 
@@ -65,7 +65,7 @@ Dùng `--count 1000 --scale 1` để chạy đủ ngân sách trên toàn tập.
 | `sparrow/src/bin/block.rs` | Chạy một block, lưu mốc khả thi và xuất phép biến đổi về hệ tọa độ ban đầu. |
 | `tiling.py` | Tính pitch, xét hai chiều tiếp giáp khi xen kẽ 180°, ghép thêm block đủ bộ ở đuôi và phân bổ lại set_id. |
 | `solve.py` | Điều phối, giới hạn CPU, theo dõi thời gian, ghi nghiệm hợp lệ và xử lý lỗi từng worker. |
-| `bench.py`, `report.py`, `dashboard.py`, `dashboard.html.in` | Chọn mẫu phân tầng, đo đối chứng, xác minh lại đầu ra, vẽ và xem từng cặp bố cục. |
+| `bench.py`, `report.py` | Chọn mẫu phân tầng, đo đối chứng, xác minh lại đầu ra và vẽ biểu đồ. |
 | `test_project.py` | Kiểm thử hình học, bộ không đủ, lịch chạy, CPU đơn, timeout và lỗi worker. |
 
 Khi tìm kiếm, jagua-rs nới mảnh và thu vùng chứa. Chương trình đặt khe nội bộ 1,08 mm, cộng bù vào chiều cao strip và đưa bố cục về góc trái dưới. Đa giác ngoại tiếp 48 cạnh chỉ dùng để tìm kiếm hình tròn. Kiểm tra cuối dùng tâm và bán kính thật. Đa giác xuất bằng phép quay và dời các đỉnh gốc, giữ thứ tự. Bộ kiểm tra khớp phép quay bằng số phức trên các đỉnh đã trừ trung bình, xét sai số 10⁻⁶ mm và tính khoảng cách trên bản khớp. Chỉ số không gian STRtree lọc cặp xa trước khi đo bằng GEOS.
@@ -80,7 +80,7 @@ Pitch dùng tìm kiếm nhị phân 14 bước, luôn giữ một khoảng dịc
 
 ## Bổ sung về kết quả
 
-Chạy `python3 dashboard.py` và `python3 summary.py` từ thư mục gốc sau khi chạy `report.py` cho cả ba thư mục dưới `results`. Mở `results/compare.html` trực tiếp trên Chrome hoặc Firefox. Trang hoạt động ngoại tuyến, hiển thị từng cặp số liệu và vẽ sơ đồ cắt của 12 file chuẩn từ tọa độ JSON. Trong lượt 1.000 file có thanh trượt để di chuyển giữa các đoạn của đồ thị.
+Chạy `python3 summary.py` từ thư mục gốc sau khi chạy `report.py` cho cả ba thư mục dưới `results`.
 
 Để đối chiếu thêm bằng trình kiểm tra từ dự án Giác Đủ Bộ trước đây, có thể đặt PYTHONPATH tới thư mục có gói `giac_du_bo` và chạy `python3 crosscheck.py`. Bước tùy chọn này cần mã kiểm tra cũ của nhóm. `geometry.py` và các lệnh benchmark chạy độc lập với gói đó. `package.sh` đóng gói mã nguồn và bảng kết quả, gồm các nghiệm chuẩn. Thư mục tại máy lưu thêm toàn bộ JSON, dữ liệu trung gian và log. Bản ZIP không chứa môi trường cài đặt, mã của dự án cũ hay 1.000 file gốc.
 

@@ -50,8 +50,6 @@ Trên 12 tệp đã đo, B đạt 237 bộ trong 26,42 giây/tệp, D đạt 242
 
 ### 5 · Web tracing và trình bày
 
-**Tệp chính** — `web-trace/anytime.*`, `tracing/anytime_data.py`, `tracing/check_anytime.py`, `anytime_dashboard.html.in`
-
 - [ ] Dùng dữ liệu đã có để dựng demo ngay, sau đó cập nhật bằng output người 4 đã kiểm tra.
 - [ ] Phát lại `set_000272` để chỉ ra thời điểm tăng từ 14 lên 15 bộ ở giây 93,31 trong lần đo hiện tại. Đối chiếu với `set_000222`, nơi B và D cùng đạt 9 bộ.
 - [ ] Bàn giao web chạy ngoại tuyến, ảnh dự phòng và slide. Xác nhận số bộ trên web khớp JSON, kiểm tra tua thời gian và đổi cấu hình.
@@ -66,4 +64,4 @@ Trên 12 tệp đã đo, B đạt 237 bộ trong 26,42 giây/tệp, D đạt 242
 
 Người 1 giới thiệu mục tiêu và giới hạn 120 giây → người 2 giải thích cách tạo block → người 3 minh họa cách ghép đủ bộ → người 4 trình bày số liệu và chi phí thời gian → người 5 chạy demo và tổng kết.
 
-[Bảng benchmark](results/anytime/benchmark.html) · [Dữ liệu từng tệp](results/anytime/pairs.csv) · [Web tracing](web-trace/anytime.html)
+[Báo cáo benchmark](results/anytime/benchmark.md) · [Dữ liệu từng tệp](results/anytime/pairs.csv)

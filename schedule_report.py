@@ -1,4 +1,4 @@
-"""Validate the complete E/F benchmark and publish its offline replay."""
+"""Validate the complete E/F benchmark and publish its reports and outputs."""
 
 import argparse
 import csv
@@ -17,7 +17,6 @@ from matplotlib.ticker import MaxNLocator
 
 from geometry import validate
 from rust_benchmark import digest, read
-from rust_dashboard import snapshots
 from schedule_benchmark import BASE
 from solve import save
 
@@ -63,7 +62,7 @@ def verify(root, second):
     for path, h in manifest["baseline_hashes"].items():
         assert digest(path) == h, path
     reference = read(BASE / "checks.json")
-    cases = []
+    checkpoint_count = 0
     rows = []
     checks = {}
     histories = {"E": [], "F": []}
@@ -73,7 +72,6 @@ def verify(root, second):
         data = read(source)
         assert digest(source) == reference["E/" + name]["input_sha256"]
         row = {"input": key}
-        runs = []
         for m, base in [("E", BASE), ("F", root)]:
             folder = base / key / m
             v = read(folder / "verified.json")
@@ -119,9 +117,14 @@ def verify(root, second):
             assert [n for t, n in hist] == [e["n"] for e in gains]
             histories[m].append(hist)
             jobs = timeline(log, meta)
-            run = snapshots(folder, data)
-            run.update(jobs=jobs, wall=v["wall"])
-            runs.append(run)
+            validated = [event for event in log if event["action"] == "validated"]
+            checkpoints = [event for event in validated if event["gain"]]
+            assert len(checkpoints) == len(hist)
+            for (_, n), event in zip(hist, checkpoints):
+                checkpoint = read(folder / f"best-{n}.json")
+                assert validate(data, checkpoint)["n"] == n == event["n"]
+            assert validated[-1]["n"] == score["n"]
+            checkpoint_count += len(checkpoints) + 1
             fields = dict(
                 **score,
                 wall=v["wall"],
@@ -145,14 +148,13 @@ def verify(root, second):
             row[m + "_common_s"] = next(
                 t for t, n in histories[m][-1] if n >= row["common_n"]
             )
-        cases.append({"key": key, "sheet": data, "runs": runs})
         rows.append(row)
     save(root / ("checks.json" if second else "project-check.json"), checks)
     with (root / "comparison.csv").open("w") as f:
         w = csv.DictWriter(f, fieldnames=rows[0].keys())
         w.writeheader()
         w.writerows(rows)
-    return rows, cases, histories
+    return rows, checkpoint_count, histories
 
 
 def summarize(rows):
@@ -290,7 +292,7 @@ def markdown(root, rows, s, second):
         "",
         f"**{e['n']} → {f['n']} bộ**. F tăng ở {s['wins']} tệp, bằng ở {s['ties']} tệp và giảm ở {s['losses']} tệp.",
         "",
-        "[Phát lại lịch tìm kiếm](benchmark.html) · [CSV](comparison.csv) · [12 nghiệm F](Output-F.zip)",
+        "[CSV](comparison.csv) · [12 nghiệm F](Output-F.zip)",
         "",
         "![Kết quả theo tệp và thời gian](comparison.png)",
         "",
@@ -376,17 +378,12 @@ def main():
     p.add_argument("--second", action="store_true")
     args = p.parse_args()
     root = args.root
-    rows, cases, h = verify(root, args.second)
+    rows, checkpoint_count, h = verify(root, args.second)
     s = summarize(rows)
-    s["frames"] = sum(len(run["frames"]) for obj in cases for run in obj["runs"])
+    s["frames"] = checkpoint_count
     save(root / "summary.json", s)
     chart(root, rows, h, s)
     markdown(root, rows, s, args.second)
-    payload = json.dumps(
-        {"cases": cases, "summary": s}, separators=(",", ":"), allow_nan=False
-    ).replace("<", "\\u003c")
-    page = Path("schedule_dashboard.html.in").read_text().replace("/*DATA*/", payload)
-    (root / "benchmark.html").write_text(page)
     with ZipFile(root / "Output-F.zip", "w", ZIP_DEFLATED) as z:
         for r in rows:
             z.write(root / r["input"] / "F/result.json", r["input"] + ".json")
