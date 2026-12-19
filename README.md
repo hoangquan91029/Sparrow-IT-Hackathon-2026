@@ -10,6 +10,8 @@
 
 ## Chạy FT
 
+Khi đã nạp môi trường ảo, chạy `python main.py` và nhập tên file trong `data/input/`, ví dụ `mau-01.json`. Terminal cập nhật số giây đã chạy rồi in thời gian, số bộ và đường dẫn kết quả `results/output/mau-01.json`.
+
 Môi trường của bản đã kiểm tra là Linux x86-64, Python có `venv`, công cụ biên dịch C/C++ và Rust. Bản xuất bản được build với Rust 1.100.1. Cần công cụ `git`, `patch` và đủ lịch sử Git để truy cập commit F `8b1da65`.
 
 ```bash
@@ -25,11 +27,20 @@ bash f_threads/build.sh
 
 # Mỗi lượt dùng một thư mục đầu ra mới
 ./run-f-threads.sh data/train/set_000662.json work/demo-ft-662 \
-    --workers 3 --seed 2026 --soft 90 --hard 120
+    --workers 3 --seed 2026 --hard 120
 
 # Kiểm tra kết quả sau khi giải
 python3 geometry.py data/train/set_000662.json work/demo-ft-662/result.json
 ```
+
+Để xuất riêng sơ đồ xếp với tên trùng file đầu vào, đặt file JSON vào `data/input/` rồi gọi launcher với đường dẫn file.
+
+```bash
+./run-f-threads.sh data/input/mau-01.json
+# Kết quả: results/output/mau-01.json
+```
+
+Khi chạy lại cùng tên, launcher thay file kết quả sau khi solver hoàn tất. Truyền thư mục đầu ra làm đối số thứ hai nếu cần giữ `metrics.json` và các tệp theo dõi.
 
 Nếu dùng clone nông, chạy `git fetch --unshallow` để lấy lịch sử trước khi build. Sau khi sửa mã FT, chạy lại bước build. Chi tiết và kiểm thử nằm trong [hướng dẫn FT](f_threads/README.md).
 
