@@ -1,8 +1,8 @@
 # Sparrow · Báo cáo đo trên dữ liệu IT Hackathon 2026
 
-[Benchmark Adaptive Anytime mới](anytime/benchmark.md) · [Xem output A/B/C/D](anytime/benchmark.html)
+[Benchmark Adaptive Anytime mới](anytime/benchmark.md)
 
-**Ngày 15/12/2026** · [Mở biểu đồ tương tác và xem sơ đồ cắt](compare.html)
+**Ngày 15/12/2026**
 
 Trên 12 file chạy với ngân sách 12/18/25 giây, D xếp thêm 2 bộ và giảm 54,72% thời gian trung bình. Lượt chạy trên toàn bộ 1.000 file dùng thời gian tìm kiếm ngắn hơn 500 lần. Hai phép đo trả lời những câu hỏi khác nhau. Chưa có phép đo 1.000 file với ngân sách chuẩn.
 

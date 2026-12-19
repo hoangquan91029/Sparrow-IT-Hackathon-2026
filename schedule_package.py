@@ -32,7 +32,6 @@ def package(root):
     for pattern in (
         "*.py",
         "*.sh",
-        "*.html.in",
         "*.patch",
         "*.md",
         "SPARROW-LICENSE",
@@ -42,14 +41,12 @@ def package(root):
         "scheduler/src/*.rs",
         "scheduler/Cargo.*",
         "fixtures/*.json",
-        "tracing/anytime_data.py",
-        "tracing/check_schedule.py",
     ):
         sources.update(Path().glob(pattern))
     for name in subprocess.check_output(
         ["git", "ls-files", "data", "sparrow"], text=True
     ).splitlines():
-        if name != "sparrow/data/demo.gif" and not name.startswith(
+        if Path(name).is_file() and name != "sparrow/data/demo.gif" and not name.startswith(
             "sparrow/data/experiments/"
         ):
             sources.add(Path(name))

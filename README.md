@@ -8,6 +8,10 @@
 
 [Chạy FT](#chạy-ft) · [Quy trình](#quy-trình-từ-đầu-vào-đến-kết-quả) · [Ghép khối](#ghép-thành-sơ-đồ-toàn-tấm) · [Scheduler](#bộ-điều-phối-thời-gian) · [Kết quả](#kết-quả-đã-đo) · [FT và FT+](#ft-khác-ft-như-thế-nào) · [Mã nguồn](#đọc-mã-nguồn-theo-từng-bước)
 
+## Web demo
+
+Chạy `python3 main_web.py` từ thư mục gốc để mở web và chạy FT trực tiếp. Chọn mẫu từ `data/input/` hoặc `data/train/`. Web ghi nghiệm vào `results/output/output_web.json` và thay thế tệp sau mỗi lượt thành công. Xem [hướng dẫn sử dụng và kiểm thử](web-demo/README.md).
+
 ## Chạy FT
 
 Khi đã nạp môi trường ảo, chạy `python main.py` và nhập tên file trong `data/input/`, ví dụ `mau-01.json`. Terminal cập nhật số giây đã chạy rồi in thời gian, số bộ và đường dẫn kết quả `results/output/mau-01.json`.

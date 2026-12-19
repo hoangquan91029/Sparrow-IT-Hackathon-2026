@@ -2,7 +2,7 @@
 
 **242 → 244 bộ**. F tăng ở 2 tệp, bằng ở 10 tệp và giảm ở 0 tệp.
 
-[Phát lại lịch tìm kiếm](benchmark.html) · [CSV](comparison.csv) · [12 nghiệm F](Output-F.zip)
+[CSV](comparison.csv) · [12 nghiệm F](Output-F.zip)
 
 ![Kết quả theo tệp và thời gian](comparison.png)
 

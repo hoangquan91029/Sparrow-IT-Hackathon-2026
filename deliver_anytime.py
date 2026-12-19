@@ -1,59 +1,22 @@
-"""Build the offline report and verbatim competition output archives."""
+"""Build the verbatim competition output archives."""
 
 from pathlib import Path
-import csv, argparse, shutil, json, zipfile, hashlib
-from anytime_report import LABELS, COLORS, MODES
-from check_outputs import read, directory, digest
-from tracing.anytime_data import compact
+import csv, argparse, shutil, zipfile, hashlib
+from anytime_report import MODES
+from check_outputs import directory, digest
 
 
 def build(root, out):
-    obj = read(out / "summary.json")
     rows = list(csv.DictReader((out / "metrics.csv").open(encoding="utf-8-sig")))
-    frames = {}
-    history = {}
+    names = list(dict.fromkeys(r["input"] for r in rows))
     for r in rows:
-        for k in ("sets", "placements"):
-            r[k] = int(r[k])
-        for k in (
-            "min_gap_mm",
-            "wall_s",
-            "utilization_pct",
-            "best_count_s",
-            "gain_after_90s",
-        ):
-            r[k] = float(r[k])
         name = r["input"]
         mode = r["mode"]
-        f = Path("data/train") / name
-        folder = directory(root, f.stem, mode)
+        folder = directory(root, Path(name).stem, mode)
         target = out / "output" / mode / name
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(folder / "result.json", target)
         assert digest(target) == r["sha256"]
-        if name not in frames:
-            frames[name] = dict(d=read(f), poses={})
-            history[name] = {}
-        history[name][mode] = read(folder / "metrics.json")["events"]
-        frames[name]["poses"][mode] = compact(frames[name]["d"], read(target))
-    data = dict(
-        summary=obj["summary"],
-        rows=rows,
-        historyByFile=history,
-        frames=frames,
-        names=LABELS,
-        colors=COLORS,
-    )
-    template = Path("anytime_dashboard.html.in").read_text()
-    (out / "benchmark.html").write_text(
-        template.replace(
-            "__BENCHMARK__",
-            json.dumps(
-                data, ensure_ascii=False, separators=(",", ":"), allow_nan=False
-            ).replace("</", "<\\/"),
-        )
-    )
-    names = list(frames)
     with zipfile.ZipFile(
         out / "Output-D.zip", "w", zipfile.ZIP_DEFLATED, compresslevel=5
     ) as z:
@@ -69,7 +32,6 @@ def build(root, out):
     dest = out / "Sparrow-Benchmark-ABCD.zip"
     with zipfile.ZipFile(dest, "w", zipfile.ZIP_DEFLATED, compresslevel=5) as z:
         for n in [
-            "benchmark.html",
             "benchmark.md",
             "comparison.png",
             "summary.json",
@@ -103,8 +65,7 @@ def build(root, out):
             z.write(fn, "verify/" + fn)
         z.writestr(
             "README.txt",
-            """Giải nén toàn bộ rồi mở benchmark.html trong trình duyệt.
-Mỗi file trong output/A, B, C và D chứa đối tượng placements gốc dùng để chấm.
+            """Mỗi file trong output/A, B, C và D chứa đối tượng placements gốc dùng để chấm.
 Output-D.zip chứa riêng 12 file kết quả D, không trộn kết quả từ cấu hình khác.
 input/ chứa đề tương ứng. logs/ chứa metrics và dấu thời gian của từng lượt.
 A tuần tự, B hình học song song (D trong baseline cũ), C Anytime 90 giây, D Anytime 90/120 giây.
