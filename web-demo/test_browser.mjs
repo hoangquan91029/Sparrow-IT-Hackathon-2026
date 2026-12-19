@@ -77,7 +77,7 @@ function command(method, params = {}, sessionId) {
   });
 }
 
-try {
+browserTest: try {
   const { targetInfos } = await command("Target.getTargets");
   const { sessionId } = await command("Target.attachToTarget", {
     targetId: targetInfos.find(target => target.type === "page").targetId, flatten: true
@@ -136,9 +136,10 @@ try {
 
   await click('[data-source="input"]');
   await until("document.querySelector('#sample-dialog').open && document.querySelector('#sample-list [data-name=\"1.json\"]')");
+  await until("document.activeElement.id === 'sample-search'");
   await click('#sample-list [data-name="1.json"]');
   await until("document.querySelector('#chosen-file').textContent === 'data/input/1.json'");
-  assert(!await js("document.querySelector('#sample-dialog').open"));
+  await until("!document.querySelector('#sample-dialog').open");
 
   await click('[data-source="train"]');
   await until("document.querySelector('#sample-list').children.length > 0");
@@ -147,11 +148,48 @@ try {
     input.value = ${JSON.stringify(value)};
     input.dispatchEvent(new Event("input"));
   })()`);
+  await until("document.activeElement.id === 'sample-search'");
   await search("set_000662.json");
   assert.equal(await js("document.querySelector('#sample-list').children.length"), 1);
   await click('#sample-list [data-name="set_000662.json"]');
   await until("document.querySelector('#chosen-file').textContent === 'data/train/set_000662.json'");
 
+  await until("!document.querySelector('#sample-dialog').open");
+  if (process.argv.includes("--dialogs-only")) {
+    await js("document.querySelector('#ring').scrollIntoView({block:'center',behavior:'instant'})");
+    const active = '.ring-card[tabindex="0"]';
+    const closed = "!document.querySelector('#stage-dialog').open";
+    await click(active);
+    assert(await js("!!document.querySelector('#stage-dialog .dialog-morph-shell')"));
+    await until("document.querySelector('#stage-dialog[open]:not([data-dialog-morph])')");
+    assert.equal(await js("document.activeElement.id"), "stage-close");
+    await click("#stage-close");
+    assert(!await js(closed));
+    await until(closed);
+    assert(await js("document.activeElement.matches('.ring-card')"));
+    await click(active);
+    await delay(130);
+    await send("Input.dispatchKeyEvent", { type: "keyDown", key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 });
+    await send("Input.dispatchKeyEvent", { type: "keyUp", key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 });
+    await until(closed);
+    assert.deepEqual(pageErrors, []);
+    console.log("PASS: sample selection and algorithm dialog motion");
+    break browserTest;
+  }
+  if (process.argv.includes("--picker-only")) {
+    assert.equal(await js("document.activeElement.dataset.source"), "train");
+    await click('[data-source="input"]');
+    await delay(130);
+    assert(await js("!!document.querySelector('.dialog-morph-shell')"));
+    await send("Input.dispatchKeyEvent", { type: "keyDown", key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 });
+    await send("Input.dispatchKeyEvent", { type: "keyUp", key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 });
+    assert(await js("document.querySelector('#sample-dialog').open"));
+    await until("!document.querySelector('#sample-dialog').open");
+    assert.equal(await js("document.activeElement.dataset.source"), "input");
+    assert.deepEqual(pageErrors, []);
+    console.log("PASS: sample selection, focus and interrupted expansion");
+    break browserTest;
+  }
   await click("#start-run");
   await until("!document.querySelector('#run-timer').hidden && parseInt(document.querySelector('#clock').textContent) >= 1");
   await value("#language", "vi");

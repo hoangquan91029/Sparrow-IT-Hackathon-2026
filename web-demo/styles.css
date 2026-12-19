@@ -123,9 +123,9 @@ summary {font-weight:620;font-size:14px;padding-block:11px}
 .ring-card {position:absolute;left:0;top:50%;width:min(58%,410px);padding:0;overflow:hidden;text-align:left;box-shadow:0 16px 28px #2d28190f;border-radius:15px;will-change:transform}
 .ring-card:focus-visible {outline-offset:-4px}
 .ring-card .diagram {background:#fff8f1;width:100%;display:block;aspect-ratio:2}
-.ring-card .card-copy {display:block;padding:clamp(12px,2vw,24px)}
-.ring-card strong {display:block;font-size:clamp(17px,2vw,25px);letter-spacing:-.04em;line-height:1.12}
-.ring-card .card-copy>span {display:block;margin-top:6px;color:#52524e;font-size:clamp(12px,1.15vw,15px)}
+:is(.ring-card,.stage-summary) .card-copy {display:block;padding:clamp(12px,2vw,24px)}
+:is(.ring-card,.stage-summary) strong {display:block;font-size:clamp(17px,2vw,25px);letter-spacing:-.04em;line-height:1.12}
+:is(.ring-card,.stage-summary) .card-copy>span {display:block;margin-top:6px;color:#52524e;font-size:clamp(12px,1.15vw,15px)}
 .ring-controls {display:flex;align-items:center;justify-content:center;gap:9px;margin-top:14px;flex-wrap:wrap}
 #ring-ticks {display:flex;gap:4px}
 #ring-ticks button {min-width:44px;padding:5px;font:600 12px var(--mono)}

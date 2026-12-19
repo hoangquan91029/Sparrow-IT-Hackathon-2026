@@ -6,6 +6,7 @@
   const { t, error } = window.SparrowI18n;
   const $ = id => document.getElementById(id);
   const picker = $("sample-dialog");
+  const pickerMotion = new window.SamplePickerMotion(picker);
   const viewer = new V.Viewer($("fabric"), selectPiece);
   const errors = {
     busy: "An FT run is already in progress.",
@@ -32,7 +33,6 @@
   let source;
   let filenames;
   let pickerVersion = 0;
-  let opener;
 
   const renderMode = () => {
     $("mode").textContent = t(mode);
@@ -226,12 +226,11 @@
   async function openPicker(group, button) {
     const version = ++pickerVersion;
     source = group;
-    opener = button;
+    picker.dataset.samplePending = group;
     filenames = null;
     $("sample-search").value = "";
     renderSamples();
-    picker.showModal();
-    $("sample-search").focus();
+    pickerMotion.open(button);
     try {
       const names = await api(`/api/samples?group=${group}`);
       if (version !== pickerVersion) return;
@@ -239,6 +238,8 @@
       renderSamples();
     } catch (failure) {
       if (version === pickerVersion) $("sample-count").textContent = failure.message;
+    } finally {
+      if (version === pickerVersion) delete picker.dataset.samplePending;
     }
   }
 
@@ -327,14 +328,16 @@
   document.querySelectorAll("[data-source]").forEach(button => button.addEventListener("click", () => {
     openPicker(button.dataset.source, button);
   }));
-  $("sample-close").addEventListener("click", () => picker.close());
-  picker.addEventListener("click", event => { if (event.target === picker) picker.close(); });
-  picker.addEventListener("close", () => { pickerVersion++; opener?.focus(); });
+  picker.addEventListener("close", () => {
+    if (picker.open) return; // A queued close event can arrive after reopening.
+    pickerVersion++;
+    delete picker.dataset.samplePending;
+  });
   $("sample-search").addEventListener("input", renderSamples);
   $("sample-list").addEventListener("click", event => {
     const button = event.target.closest("[data-name]");
     if (!button) return;
-    picker.close();
+    pickerMotion.close();
     selectSample(source, button.dataset.name);
   });
   $("start-run").addEventListener("click", start);

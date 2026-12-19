@@ -79,7 +79,6 @@
   let pointer;
   let cursorPosition;
   let wheelUntil = 0;
-  let opener;
   let openStage;
   const cards = [];
   const ticks = [];
@@ -159,7 +158,7 @@
 
   function animate(now) {
     frame = 0;
-    if (!visible || document.hidden) { previous = undefined; return; }
+    if (!visible || document.hidden || dialog.open) { previous = undefined; return; }
     const dt = previous == null ? 1 / 60 : Math.min(.034, (now - previous) / 1000);
     previous = now;
     if (!drag) {
@@ -218,33 +217,70 @@
     }));
   }
 
+  class StageMotion extends window.DialogMotion {
+    constructor() {
+      super(dialog, dialog.querySelector(".dialog-inner"), $("stage-close"));
+      this.focusTarget = this.closeButton;
+      // Keep the dimming, avoid re-filtering the entire carousel on every frame.
+      this.blur = 0;
+      this.fading = [
+        [this.closeButton, .48, .78], [$("stage-label"), .36, .60],
+        [$("stage-title"), .38, .66], [$("stage-description"), .48, .78],
+        [$("stage-io"), .60, .91],
+      ];
+    }
+
+    prepare(card) {
+      // Carry one continuous SVG across both layouts. Only the copy crossfades.
+      this.art = card.querySelector("svg").cloneNode(true);
+      this.summary = document.createElement("div");
+      this.summary.className = "stage-summary";
+      this.summary.append(card.querySelector(".card-copy").cloneNode(true));
+      this.shell.replaceChildren(this.art, this.summary);
+    }
+
+    measure() {
+      const card = this.trigger;
+      if (!card.isConnected) return;
+      const scale = new DOMMatrix(getComputedStyle(card).transform).a;
+      const svg = card.querySelector("svg").getBoundingClientRect();
+      this.summary.style.width = `${svg.width / scale}px`;
+      this.summary.style.transform = `scale(${scale})`;
+      this.startHeight = svg.height;
+      this.endHeight = $("stage-diagram").getBoundingClientRect().height;
+      this.scroll = dialog.scrollTop;
+      if (!this.shell.isConnected) {
+        this.gutter = dialog.offsetWidth - dialog.clientWidth - 2;
+        dialog.style.setProperty("--stage-gutter", `${this.gutter}px`);
+      }
+    }
+
+    prepareLayer() {
+      this.measure();
+    }
+
+    drawSource(p) {
+      const height = this.startHeight + (this.endHeight - this.startHeight) * p;
+      this.art.style.width = `calc(100% - ${this.gutter * p}px)`;
+      this.art.style.height = `${height}px`;
+      this.art.style.backgroundColor = `rgb(255 ${248 - 6*p} ${241 - 11*p})`;
+      this.art.style.transform = `translateY(${-this.scroll * p}px)`;
+      const blend = clamp((p - .10) / .32, 0, 1);
+      this.summary.style.opacity = 1 - blend * blend * (3 - 2 * blend);
+    }
+  }
+
+  const stageMotion = new StageMotion();
   function open(index, card) {
-    opener = card;
     openStage = index;
-    const first = card.querySelector(".diagram").getBoundingClientRect();
     $("stage-diagram").replaceChildren(diagram(stages[index], index));
     translateDialog(index);
-    dialog.showModal();
-    $("stage-close").focus();
-    const destination = $("stage-diagram");
-    const last = destination.getBoundingClientRect();
-    if (!reduce.matches) destination.animate([
-      { transformOrigin: "top left", transform: `translate(${first.left - last.left}px,${first.top - last.top}px) scale(${first.width / last.width},${first.height / last.height})` },
-      { transformOrigin: "top left", transform: "none" }
-    ], { duration: 570, easing: "cubic-bezier(.16,1,.3,1)" });
     cursor.hidden = true;
+    stageMotion.open(card);
     autoPlan();
   }
 
-  $("stage-close").addEventListener("click", () => dialog.close());
-  dialog.addEventListener("keydown", event => {
-    if (event.key === "Escape") {
-      event.preventDefault();
-      dialog.close();
-    }
-  });
-  dialog.addEventListener("click", event => { if (event.target === dialog) dialog.close(); });
-  dialog.addEventListener("close", () => { opener?.focus(); autoPlan(); wake(); });
+  dialog.addEventListener("close", () => { autoPlan(); wake(); });
   $("ring-prev").addEventListener("click", () => go(wrap(target - 1)));
   $("ring-next").addEventListener("click", () => go(wrap(target + 1)));
   $("ring-auto").addEventListener("click", () => {

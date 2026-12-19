@@ -22,6 +22,7 @@ GROUPS = {name: ROOT / "data" / name for name in ("input", "train")}
 STATIC = {
     "/": ("index.html", "text/html; charset=utf-8"),
     "/index.html": ("index.html", "text/html; charset=utf-8"),
+    "/web-demo/dialog-motion.css": ("web-demo/dialog-motion.css", "text/css; charset=utf-8"),
     "/web-demo/styles.css": ("web-demo/styles.css", "text/css; charset=utf-8"),
     "/web-demo/README.md": ("web-demo/README.md", "text/plain; charset=utf-8"),
     "/results/rust-scheduler/benchmark.md": (
@@ -33,7 +34,7 @@ STATIC = {
 }
 STATIC.update({
     f"/web-demo/{name}.js": (f"web-demo/{name}.js", "text/javascript; charset=utf-8")
-    for name in ("i18n", "catalog", "model", "viewer", "app", "pipeline", "benchmark")
+    for name in ("i18n", "catalog", "model", "viewer", "dialog-motion", "app", "pipeline", "benchmark")
 })
 
 
