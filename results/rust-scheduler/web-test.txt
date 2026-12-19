@@ -1,1 +1,0 @@
-PASS • desktop / 390px • 12 pairs • canvas coverage • navigation • playback • no JS errors
