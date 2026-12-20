@@ -82,17 +82,14 @@ cargo run --release -- \
 
 ## Live visualization
 
-`sparrow` can show the search in a terminal dashboard alongside a live browser view of the current solution.
-The dashboard reports the current phase, progress, throughput, and logs. It continuously updates the SVG used by
-[live_viewer.html](data/live/live_viewer.html):
+The terminal dashboard reports the current phase, progress, throughput, and logs:
 
 ```bash
 cargo run --release --features=tui -- \
     -i data/input/swim.json
 ```
 
-For the browser viewer without the dashboard, open
-[live_viewer.html](data/live/live_viewer.html) and enable the `live_svg` feature:
+To write live SVG snapshots, enable the `live_svg` feature:
 
 ```bash
 cargo run --release --features=live_svg -- \

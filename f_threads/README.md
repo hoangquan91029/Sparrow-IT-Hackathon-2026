@@ -7,7 +7,7 @@ Từ thư mục gốc repo trên Linux, thiết lập môi trường rồi build
 ```bash
 bash setup.sh
 bash f_threads/build.sh
-./run-f-threads.sh data/train/set_000359.json work/demo-ft-359 --workers 3 --seed 2026 --soft 90 --hard 120
+./run-f-threads.sh data/train/set_000359.json work/demo-ft-359 --workers 3 --seed 2026 --hard 120
 source env.sh
 python3 geometry.py data/train/set_000359.json work/demo-ft-359/result.json
 ```

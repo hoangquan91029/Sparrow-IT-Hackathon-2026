@@ -331,15 +331,6 @@ impl Dashboard {
                 Style::default().fg(COLOR_ACCENT),
             ),
         ]);
-        let viewer = TextLine::from(vec![
-            Span::styled("viewer  ", Style::default().fg(COLOR_MUTED)),
-            Span::styled(
-                LIVE_VIEWER_PATH,
-                Style::default()
-                    .fg(COLOR_LINK)
-                    .add_modifier(Modifier::BOLD | Modifier::UNDERLINED),
-            ),
-        ]);
         let (evals_per_second, moves_per_second, iterations_per_second) =
             self.last_separation_result.map_or_else(
                 || ("-".to_owned(), "-".to_owned(), "-".to_owned()),
@@ -364,7 +355,7 @@ impl Dashboard {
             Span::styled(iterations_per_second, Style::default().fg(COLOR_TEXT)),
         ]);
         frame.render_widget(
-            Paragraph::new(vec![phase, dimensions, iteration, viewer, throughput]),
+            Paragraph::new(vec![phase, dimensions, iteration, throughput]),
             metrics_area,
         );
     }
@@ -628,7 +619,6 @@ fn phase_label(phase: OptimizationPhase) -> &'static str {
     }
 }
 
-const LIVE_VIEWER_PATH: &str = "data/live/live_viewer.html";
 const RESULT_FLASH_DURATION: Duration = Duration::from_millis(100);
 const LOGO_WIDTH: u16 = 19;
 const METRICS_WIDTH: u16 = 44;
@@ -641,7 +631,6 @@ const COLOR_LOSS: Color = Color::LightBlue;
 const COLOR_FAILURE: Color = Color::LightRed;
 const COLOR_LOG_SUCCESS: Color = Color::Rgb(140, 195, 150);
 const COLOR_LOG_FAILURE: Color = Color::Rgb(220, 140, 125);
-const COLOR_LINK: Color = Color::LightCyan;
 const COLOR_TEXT: Color = Color::White;
 const COLOR_MUTED: Color = Color::DarkGray;
 const COLOR_TRACK: Color = Color::Black;

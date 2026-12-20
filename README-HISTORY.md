@@ -17,9 +17,9 @@ bash f_threads/build.sh
 
 [Tải bản F và các tệp benchmark trên GitHub Releases](https://github.com/hoangquan91029/Sparrow-IT-Hackathon-2026/releases/tag/rust-scheduler-f)
 
-Trong lần đo 12 tệp với seed 2026, F đạt **244 bộ** so với 242 bộ của E. Hai tệp `set_000253` và `set_000853` tăng mỗi tệp một bộ. Để xem lịch tìm kiếm trên máy, tải gói `Sparrow-Rust-Scheduler.zip`, giải nén và mở `results/rust-scheduler/benchmark.html`.
+Trong lần đo 12 tệp với seed 2026, F đạt **244 bộ** so với 242 bộ của E. Hai tệp `set_000253` và `set_000853` tăng mỗi tệp một bộ.
 
-[Phát lại lịch E và F](results/rust-scheduler/benchmark.html) · [Báo cáo](results/rust-scheduler/benchmark.md) · [Biểu đồ](results/rust-scheduler/comparison.png) · [Số liệu từng tệp](results/rust-scheduler/comparison.csv) · [12 nghiệm F](results/rust-scheduler/Output-F.zip)
+[Báo cáo](results/rust-scheduler/benchmark.md) · [Biểu đồ](results/rust-scheduler/comparison.png) · [Số liệu từng tệp](results/rust-scheduler/comparison.csv) · [12 nghiệm F](results/rust-scheduler/Output-F.zip)
 
 Dùng `bash setup.sh` để cài mới trên Linux x86-64. Nếu đã dựng bản E, chỉ cần biên dịch bộ điều phối. Từ thư mục gốc dự án, chạy các lệnh sau với một thư mục kết quả trống.
 
@@ -49,13 +49,13 @@ python3 schedule_benchmark.py work/bench-f
 python3 schedule_report.py work/bench-f
 ```
 
-Mở `work/bench-f/benchmark.html` ngoại tuyến, chọn tệp và nhấn vào thanh thời gian từng tiến trình. Màu xanh lam đánh dấu tìm kiếm và màu cam biểu thị nén. Hai sơ đồ hiển thị nghiệm lần đầu đạt số bộ tại thời điểm đó và chuyển sang nghiệm cuối lúc kết thúc. CSV và ZIP tải từ cùng thư mục. Cờ `--second` của script báo cáo dùng thêm gói kiểm tra độc lập `giac_du_bo` khi có sẵn trong PYTHONPATH.
+CSV và ZIP được ghi vào thư mục `work/bench-f/`. Cờ `--second` của script báo cáo dùng thêm gói kiểm tra độc lập `giac_du_bo` khi có sẵn trong PYTHONPATH.
 
 Gói `Sparrow-Rust-Scheduler.zip` chứa mã nguồn, dữ liệu train, mốc E, lần đo F và nhật ký phát lại. Kho đầy đủ giữ các báo cáo khác, tài liệu lịch sử và tệp minh họa bên thứ ba. Không đóng gói môi trường cài đặt, thư viện kiểm tra thứ hai hoặc tệp nhị phân đã biên dịch.
 
 ## Rust và Tail Packing · So sánh với Adaptive Anytime D
 
-[Phát lại D và E](results/rust-adaptive/benchmark.html) · [Báo cáo 12 đầu vào](results/rust-adaptive/benchmark.md) · [CSV](results/rust-adaptive/comparison.csv) · [12 nghiệm E](results/rust-adaptive/Output-E.zip) · [Lần thử đầu](results/rust-tail/benchmark.md)
+[Báo cáo 12 đầu vào](results/rust-adaptive/benchmark.md) · [CSV](results/rust-adaptive/comparison.csv) · [12 nghiệm E](results/rust-adaptive/Output-E.zip) · [Lần thử đầu](results/rust-tail/benchmark.md)
 
 Bản E dùng Rust cho khoảng dịch giữa hai khối, kiểm tra va chạm khi ghép, biến đổi tọa độ khi nhân hoặc đảo khối và tìm vị trí xếp phần dư. Sparrow tiếp tục chạy tìm kiếm bằng Rust. Python quản lý thời gian, chọn và ghép các khối bằng quy hoạch động, đóng gói dữ liệu và xác minh nghiệm cuối. Cờ `--backend python` giữ đường xử lý của D, bao gồm worker Sparrow viết bằng Rust ở cả hai bản.
 
@@ -63,7 +63,7 @@ Bản E dùng Rust cho khoảng dịch giữa hai khối, kiểm tra va chạm k
 - `native_geometry.py` chuyển dữ liệu qua ctypes, thử ghép thêm khối, đưa chi tiết vượt mép vào vùng trống hoặc xếp một bộ mới. Một nhánh khác xếp các mảnh lớn trước rồi lấp các mảnh nhỏ trước khi nhân khối. Mỗi nghiệm được kiểm tra lại với toàn bộ nhu cầu trước khi lưu.
 - `results/rust-tail` lưu lần thử đầu với hai lượt ưu tiên khối hoãn chi tiết nhỏ. `results/rust-adaptive` lưu lần đo cuối với lịch đã điều chỉnh. Khi bộ điều phối giới hạn kích thước khối dưới 4 bộ, E ưu tiên thử lại với đủ chi tiết và giới hạn nhánh hoãn ở khối 2 bộ. Hai lượt dùng cùng danh sách đầu vào. Không lựa chọn kết quả tốt nhất từng tệp giữa hai lượt.
 - `results/anytime/*/D` là mốc đã lưu trước thay đổi. Bản sao mã cũ ở `rollback/pre-rust-tail.tar.gz`. Mã khác biệt của lần thử đầu ở `results/rust-tail/first-source/`. Có thể thay hai tệp tương ứng trong một bản sao dự án để tái lập lần thử đầu.
-- Gói `Sparrow-Rust-Tail.zip` tập trung vào mã giải, 1.000 tệp dữ liệu, benchmark D và hai lượt E cùng nhật ký, nghiệm và mốc để phát lại. Các tài liệu, trang web lịch sử, ảnh GIF minh họa và thí nghiệm gốc của Sparrow nằm trong kho đầy đủ. Gói không chứa môi trường Python, thư mục biên dịch hay thư viện kiểm tra thứ hai.
+- Gói `Sparrow-Rust-Tail.zip` tập trung vào mã giải, 1.000 tệp dữ liệu, benchmark D và hai lượt E cùng nhật ký, nghiệm và mốc để phát lại. Các tài liệu, ảnh GIF minh họa và thí nghiệm gốc của Sparrow nằm trong kho đầy đủ. Gói không chứa môi trường Python, thư mục biên dịch hay thư viện kiểm tra thứ hai.
 
 ### Chạy trên Linux x86-64
 
@@ -86,24 +86,23 @@ source env.sh
 python3 rust_benchmark.py work/compare-e
 taskset -c 0 python3 pitch_benchmark.py work/compare-e
 python3 rust_report.py work/compare-e
-python3 rust_dashboard.py work/compare-e
 ```
 
-Mở `work/compare-e/benchmark.html` để xem. Trang đọc trực tiếp dữ liệu nhúng, cho phép phát lại các mốc tăng số bộ và nghiệm cuối. `Output-E.zip` chứa 12 tệp JSON lấy tên tương ứng với đầu vào.
+`Output-E.zip` chứa 12 tệp JSON lấy tên tương ứng với đầu vào.
 
 ## Bắt đầu sau khi clone
 
-Kho này đã chứa mã nguồn Rust trong `sparrow/`, 1.000 đầu vào trong `data/train/`, kết quả và web ngoại tuyến. Không cần lấy thêm submodule. Để xem ngay, hãy mở `results/anytime/benchmark.html` hoặc `web-trace/anytime.html` từ thư mục đã tải về. Để chạy thuật toán trên Linux, chạy `bash setup.sh` một lần rồi dùng các lệnh dưới đây.
+Kho này đã chứa mã nguồn Rust trong `sparrow/`, 1.000 đầu vào trong `data/train/` và kết quả. Không cần lấy thêm submodule. Để chạy thuật toán trên Linux, chạy `bash setup.sh` một lần rồi dùng các lệnh dưới đây.
 
 Số liệu chuẩn của Adaptive Anytime được đo trên 12 tệp. Thư mục `results/train1000/` là lượt chạy rút ngắn của phiên bản trước. Các ZIP ở thư mục gốc và thư mục `Sparrow-source/` lưu bản trước Adaptive Anytime. [Bản ZIP cũ đầy đủ](https://github.com/hoangquan91029/Sparrow-IT-Hackathon-2026/releases/tag/pre-anytime) được lưu riêng. Dùng mã ở thư mục gốc để phát triển tiếp.
 
 Nguồn gốc của mã Rust là [Sparrow](https://github.com/JeroenGar/sparrow/tree/6186a79ecc33ba74a4b559b74eb68910c830e073), kèm [giấy phép](SPARROW-LICENSE) và [các thay đổi](sparrow.patch). [Dữ liệu đầu vào](https://github.com/miqua2308/ITHackathon/tree/74dc598ba24ae50e4b483cc6d452a932927db66c) được giữ nguyên.
 
-Bản nghiên cứu trên Linux x86-64, ngày 15/12/2026. Mở [bảng so sánh](results/compare.html) bằng trình duyệt, không cần máy chủ. [Báo cáo](results/benchmark.md) giải thích cách đo và phạm vi kết luận. Tệp `result.json` trong từng thư mục chạy chứa duy nhất đối tượng `placements`.
+Bản nghiên cứu trên Linux x86-64, ngày 15/12/2026. [Báo cáo](results/benchmark.md) giải thích cách đo và phạm vi kết luận. Tệp `result.json` trong từng thư mục chạy chứa duy nhất đối tượng `placements`.
 
 ## Adaptive Anytime · Kết quả 12 tệp
 
-[Mở bảng kết quả](results/anytime/benchmark.html) · [Output D](results/anytime/Output-D.zip) · [Benchmark A/B/C/D](results/anytime/benchmark.md) · [Phát lại bộ điều phối](web-trace/anytime.html)
+[Output D](results/anytime/Output-D.zip) · [Benchmark A/B/C/D](results/anytime/benchmark.md)
 
 Trong phép đo mới, A và B tương ứng với cờ A và D của chương trình cũ. C và D dùng `anytime.py`. Các bảng phía dưới mục này giữ tên cấu hình ban đầu. Dùng thư mục trống cho mỗi lượt giải.
 
@@ -190,7 +189,7 @@ Dùng `--count 1000 --scale 1` để chạy đủ ngân sách trên toàn tập.
 | `sparrow/src/bin/block.rs` | Chạy một block, lưu mốc khả thi và xuất phép biến đổi về hệ tọa độ ban đầu. |
 | `tiling.py` | Tính pitch, xét hai chiều tiếp giáp khi xen kẽ 180°, ghép thêm block đủ bộ ở đuôi và phân bổ lại set_id. |
 | `solve.py` | Điều phối, giới hạn CPU, theo dõi thời gian, ghi nghiệm hợp lệ và xử lý lỗi từng worker. |
-| `bench.py`, `report.py`, `dashboard.py`, `dashboard.html.in` | Chọn mẫu phân tầng, đo đối chứng, xác minh lại đầu ra, vẽ và xem từng cặp bố cục. |
+| `bench.py`, `report.py` | Chọn mẫu phân tầng, đo đối chứng, xác minh lại đầu ra và vẽ biểu đồ. |
 | `test_project.py` | Kiểm thử hình học, bộ không đủ, lịch chạy, CPU đơn, timeout và lỗi worker. |
 
 Khi tìm kiếm, jagua-rs nới mảnh và thu vùng chứa. Chương trình đặt khe nội bộ 1,08 mm, cộng bù vào chiều cao strip và đưa bố cục về góc trái dưới. Đa giác ngoại tiếp 48 cạnh chỉ dùng để tìm kiếm hình tròn. Kiểm tra cuối dùng tâm và bán kính thật. Đa giác xuất bằng phép quay và dời các đỉnh gốc, giữ thứ tự. Bộ kiểm tra khớp phép quay bằng số phức trên các đỉnh đã trừ trung bình, xét sai số 10⁻⁶ mm và tính khoảng cách trên bản khớp. Chỉ số không gian STRtree lọc cặp xa trước khi đo bằng GEOS.
@@ -205,7 +204,7 @@ Pitch dùng tìm kiếm nhị phân 14 bước, luôn giữ một khoảng dịc
 
 ## Bổ sung về kết quả
 
-Chạy `python3 dashboard.py` và `python3 summary.py` từ thư mục gốc sau khi chạy `report.py` cho cả ba thư mục dưới `results`. Mở `results/compare.html` trực tiếp trên Chrome hoặc Firefox. Trang hoạt động ngoại tuyến, hiển thị từng cặp số liệu và vẽ sơ đồ cắt của 12 file chuẩn từ tọa độ JSON. Trong lượt 1.000 file có thanh trượt để di chuyển giữa các đoạn của đồ thị.
+Chạy `python3 summary.py` từ thư mục gốc sau khi chạy `report.py` cho cả ba thư mục dưới `results`.
 
 Để đối chiếu thêm bằng trình kiểm tra từ dự án Giác Đủ Bộ trước đây, có thể đặt PYTHONPATH tới thư mục có gói `giac_du_bo` và chạy `python3 crosscheck.py`. Bước tùy chọn này cần mã kiểm tra cũ của nhóm. `geometry.py` và các lệnh benchmark chạy độc lập với gói đó. `package.sh` đóng gói mã nguồn và bảng kết quả, gồm các nghiệm chuẩn. Thư mục tại máy lưu thêm toàn bộ JSON, dữ liệu trung gian và log. Bản ZIP không chứa môi trường cài đặt, mã của dự án cũ hay 1.000 file gốc.
 
